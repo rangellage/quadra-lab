@@ -234,10 +234,10 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
           <svg viewBox="0 0 300 170" aria-hidden="true"><rect x="8" y="8" width="284" height="154" fill="#1d3f8f" stroke="#fff" stroke-width="3"/><path d="M8 30h284M8 140h284M150 8v154M70 30v110M230 30v110M70 85h160" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/><circle cx="208" cy="60" r="9" fill="#a3e03b"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="110" cy="58" r="6" fill="#fff"/><path d="M110 64v26M110 72l14-8 10-10M110 72l-10 12M110 90l-8 18M110 90l9 17"/></g></svg>
           <p style="font-size:18px;font-weight:600">Grave um treino e receba a análise do professor.</p>
           <div class="row" style="justify-content:center">
-            <label class="btn pri big" for="fcam">● Gravar treino</label>
-            <label class="btn" for="fgal">Escolher da galeria</label>
+            <label class="btn pri big" for="fgal">Escolher vídeos do treino</label>
+            <label class="btn" for="fcam">● Gravar agora</label>
           </div>
-          <p class="small" style="margin:2px 0 0;opacity:.85">Dá para escolher vários vídeos do mesmo treino: eles viram um relatório só.</p>
+          <p class="small" style="margin:2px 0 0;opacity:.85">Melhor jeito: grave com a câmera do celular (trechos de 30 s a 1 min, em 1080p) e escolha aqui depois. Pode escolher vários: viram um relatório só. Funciona sem internet.</p>
           <button class="link" id="bdemo">Ver um exemplo antes →</button>
         </div>
       </div>
@@ -266,8 +266,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       <div class="panel" id="spanel">
         <h3 id="stitle">Como funciona</h3>
         <ol class="steps" id="steps">
-          <li><b>Grave</b> 30 s a 2 min de bate-bola, com o corpo inteiro no quadro.</li>
-          <li><b>Espere</b> a IA assistir o vídeo: a análise começa sozinha.</li>
+          <li><b>Grave</b> com a câmera do celular, parado no tripé: trechos de 30 s a 1 min, em 1080p, com o corpo inteiro no quadro.</li>
+          <li><b>Escolha</b> os vídeos do treino aqui. A IA assiste no próprio celular, sem internet, e a análise começa sozinha.</li>
           <li><b>Veja</b> o relatório do professor e cada golpe em câmera lenta.</li>
         </ol>
         <div id="prog" class="hidden" style="margin-top:6px"><div class="bar"><i id="pbar"></i></div><p class="small" id="ptxt" style="margin:6px 0 0"></p><p class="wake">Deixe o app aberto e a tela ligada até terminar.</p><button class="btn" id="bstop" style="margin-top:10px">Cancelar</button></div>
@@ -296,7 +296,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </div></section>
 
 <section class="band hidden" id="res"><div class="wrap">
-  <div class="demobar hidden" id="demobar"><span><b>Exemplo ilustrativo.</b> Assim fica a análise de um treino. Grave o seu para ver os seus números.</span><label class="btn pri" for="fcam">● Gravar treino</label></div>
+  <div class="demobar hidden" id="demobar"><span><b>Exemplo ilustrativo.</b> Assim fica a análise de um treino. Escolha o seu treino para ver os seus números.</span><label class="btn pri" for="fgal">Escolher vídeos do treino</label></div>
   <h2 id="rtitle">Resultado da sessão</h2>
   <div class="tiles" id="tiles"></div>
   <button class="btn pri big repbtn" id="brep1">📄 Gerar relatório do aluno</button>
@@ -855,7 +855,7 @@ $('brep1').onclick=openReport; $('brep2').onclick=openReport;
 $('rclose').onclick=()=>$('rep').classList.add('hidden');
 $('rstudent').oninput=()=>{ buildReport(); if(!res.demo){ $('s_student').value=$('rstudent').value; metaChanged(); } };
 let pdfLib=null;
-function loadPdfLib(){ return pdfLib||(pdfLib=new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload=()=>ok(window.html2pdf); sc.onerror=()=>{ pdfLib=null; no(new Error('sem internet')); }; document.head.append(sc); })); }
+function loadPdfLib(){ return pdfLib||(pdfLib=new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='lib/html2pdf.bundle.min.js'; sc.onload=()=>ok(window.html2pdf); sc.onerror=()=>{ pdfLib=null; no(new Error('não consegui preparar o PDF. Abra o app uma vez com internet e tente de novo')); }; document.head.append(sc); })); }
 function pdfName(){ const n=($('rstudent').value||'aluno').trim().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').toLowerCase()||'aluno'; const dt=(res&&!res.demo&&$('s_date').value)||todayISO(), [y,mo,da]=dt.split('-'); return `relatorio-${n}-${da}-${mo}-${y}.pdf`; }
 function svgToImg(svg){ return new Promise(ok=>{ const xml=new XMLSerializer().serializeToString(svg); const vb=(svg.getAttribute('viewBox')||'0 0 300 150').split(/\s+/).map(Number); const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'), k=3; c.width=vb[2]*k; c.height=vb[3]*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height); const out=new Image(); out.src=c.toDataURL('image/png'); out.style.cssText='width:100%;height:auto;display:block;border-radius:8px'; out.onload=()=>ok(out); }; im.onerror=()=>ok(null); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml.includes('xmlns=')?xml:xml.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')); }); }
 async function makePdf(){
@@ -960,7 +960,7 @@ addEventListener('hashchange',route);
 /* ---------- app na tela inicial ---------- */
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* já vai baixando a IA em segundo plano, para estar pronta quando o vídeo for escolhido */
-window.addEventListener('load',()=>setTimeout(()=>{ if(!lmk && !(navigator.connection&&navigator.connection.saveData)) getModel().catch(()=>{}); },2500));
+window.addEventListener('load',()=>setTimeout(()=>{ if(!lmk && !(navigator.connection&&navigator.connection.saveData)) getModel().then(()=>fetch('lib/html2pdf.bundle.min.js')).catch(()=>{}); },2500));
 {
   const IKEY='quadralab.inst.v1', standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
