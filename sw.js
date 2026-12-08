@@ -1,6 +1,6 @@
 /* Quadra Lab: guarda a IA (modelo e WASM, ~24 MB) no aparelho para abrir rápido e funcionar com internet fraca.
    Página e scripts: rede primeiro (sempre a versão nova), cache se estiver sem internet. */
-const C = 'quadralab-v1';
+const C = 'quadralab-v2';
 const HEAVY = /\.(task|wasm)$|vision_bundle\.mjs$|vision_wasm_internal\.js$|\/icons\//;
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

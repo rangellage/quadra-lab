@@ -396,21 +396,44 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const COL = {Forehand:'var(--fh)',Backhand:'var(--bh)',Saque:'var(--sv)',Voleio:'var(--vo)'};
 const HEX = {Forehand:'#a3e03b',Backhand:'#ff7a59',Saque:'#5cc8ff',Voleio:'#b394ff'};
 const v = $('vid'), cv = $('cv'), ctx = cv.getContext('2d');
+let mstep = 'Baixando o professor';
 let busy = false, lmk = null, tsBase = 0, data = null, res = null, sel = -1, stopAt = null, cancel = false, fileName = '';
 
 function fail(msg){ const e=$('err'); e.textContent=msg; e.classList.remove('hidden'); }
 function okMsg(){ $('err').classList.add('hidden'); }
 
-async function getModel(){
-  if (lmk) return lmk;
-  const { FilesetResolver, PoseLandmarker } = await import('./vision_bundle.mjs');
+/* IA: baixa com progresso (só na 1ª vez, depois fica no aparelho), com tempo-limite em cada passo para nunca ficar "carregando" para sempre */
+const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_,no)=>setTimeout(()=>no(new Error(msg)), ms))]);
+let modelP = null, modelOnp = null, lmkDelegate = '';
+function getModel(onp){ modelOnp = onp || null; if (lmk) return Promise.resolve(lmk); return modelP || (modelP = loadModel().catch(e=>{ modelP=null; throw e; })); }
+async function fetchProg(url, size, w0, w1){
+  const r = await withTimeout(fetch(url), 30000, 'a internet está lenta demais para baixar a IA');
+  if (!r.ok) throw new Error('não consegui baixar a IA (erro '+r.status+')');
+  if (!r.body || !r.body.getReader) return new Uint8Array(await r.arrayBuffer());
+  const rd = r.body.getReader(), parts = []; let got = 0;
+  for(;;){
+    const { done, value } = await withTimeout(rd.read(), 45000, 'a internet caiu enquanto baixava a IA');
+    if (done) break; parts.push(value); got += value.length;
+    modelOnp && modelOnp(w0 + (w1-w0)*Math.min(1, got/size));
+  }
+  const out = new Uint8Array(got); let o = 0; parts.forEach(b=>{ out.set(b,o); o+=b.length; }); return out;
+}
+async function loadModel(){
+  const step = (pct, txt) => modelOnp && modelOnp(pct, txt);
+  step(0, 'Baixando o professor');
   const base = new URL('./wasm', location.href).href;
-  const fs = await FilesetResolver.forVisionTasks(base);
-  const opt = d => ({ baseOptions:{ modelAssetPath: new URL('./pose_landmarker_full.task', location.href).href, delegate:d }, runningMode:'VIDEO', numPoses:1, minPoseDetectionConfidence:.5, minPosePresenceConfidence:.5, minTrackingConfidence:.5 });
-  try { lmk = await PoseLandmarker.createFromOptions(fs, opt('GPU')); }
-  catch(e){ lmk = await PoseLandmarker.createFromOptions(fs, opt('CPU')); }
+  await fetchProg(base+'/vision_wasm_internal.wasm', 14665716, 0, 60);   /* fica no cache; a biblioteca lê dali */
+  const buf = await fetchProg(new URL('./pose_landmarker_full.task', location.href).href, 9398198, 60, 100);
+  step(100, 'Ligando a IA');
+  const { FilesetResolver, PoseLandmarker } = await withTimeout(import('./vision_bundle.mjs'), 30000, 'não consegui carregar a IA');
+  const fs = await withTimeout(FilesetResolver.forVisionTasks(base), 30000, 'não consegui ligar a IA');
+  const opt = d => ({ baseOptions:{ modelAssetBuffer: buf, delegate:d }, runningMode:'VIDEO', numPoses:1, minPoseDetectionConfidence:.5, minPosePresenceConfidence:.5, minTrackingConfidence:.5 });
+  window.__mkCPU = () => withTimeout(PoseLandmarker.createFromOptions(fs, opt('CPU')), 60000, 'a IA não iniciou neste celular');
+  try { lmk = await withTimeout(PoseLandmarker.createFromOptions(fs, opt('GPU')), 20000, 'gpu lenta'); lmkDelegate='GPU'; }
+  catch(e){ console.warn('GPU indisponível, usando CPU', e); lmk = await window.__mkCPU(); lmkDelegate='CPU'; }
   return lmk;
 }
+async function useCPU(){ try{ lmk && lmk.close && lmk.close(); }catch(e){} lmk = await window.__mkCPU(); lmkDelegate='CPU'; return lmk; }
 
 /* ---------- vídeos do treino (um ou vários) ---------- */
 let clips = [], cur = -1, sid = 0;
@@ -426,13 +449,16 @@ function renderClips(){
   const tot = clips.reduce((a,c)=>a+(c.dur||0),0);
   $('fname').textContent = !clips.length ? '' : clips.length>1 ? `${clips.length} vídeos deste treino · ${fmtDur(tot)} no total` : `Vídeo: ${clips[0].name}${clips[0].dur?' · '+clips[0].dur.toFixed(1)+' s':''}`;
 }
+const BADVID = n => `o celular não conseguiu abrir o vídeo "${n}". Tente outro vídeo, mais curto (até 1 minuto). No iPhone, ajuda usar Ajustes › Câmera › Formatos › "Mais Compatível".`;
 function openClip(i){
   return new Promise((ok,no)=>{
     const c = clips[i]; cur = i; data = c.frames ? { fps:c.fps, frames:c.frames } : null;
     if (v.src === c.url){ renderClips(); draw(); ok(); return; }
     v.onloadedmetadata = () => { c.dur = v.duration; $('bgo').disabled=false; $('bplay').disabled=false; shapeStage(); sizeCanvas(); draw(); renderClips(); ok(); };
-    v.onerror = () => no(new Error(`não consegui abrir o vídeo "${c.name}". Tente MP4 ou MOV gravado pelo celular`));
-    v.src = c.url;
+    v.onerror = () => { clearTimeout(tm); no(new Error(BADVID(c.name))); };
+    const tm = setTimeout(()=>{ if (v.readyState < 1) no(new Error(BADVID(c.name))); }, 20000);
+    const ok0 = ok; ok = () => { clearTimeout(tm); ok0(); };
+    v.src = c.url; try{ v.load(); }catch(e){}
   });
 }
 function addFiles(list, fresh){
@@ -453,7 +479,12 @@ $('fcam').onchange = e => { addFiles(e.target.files, !clips.length); e.target.va
 $('fgal').onchange = e => { addFiles(e.target.files, true); e.target.value=''; };
 $('fadd').onchange = e => { addFiles(e.target.files, false); e.target.value=''; };
 
-function seek(t){ return new Promise(r => { const h=()=>{ v.removeEventListener('seeked',h); r(); }; v.addEventListener('seeked',h); v.currentTime=t; }); }
+/* vai até o tempo t; resolve true quando o quadro chega, false se o celular não responder em 4 s (nunca trava) */
+function seek(t){ return new Promise(r => {
+  if (Math.abs(v.currentTime - t) < 1e-4 && !v.seeking && v.readyState >= 2){ requestAnimationFrame(()=>r(true)); return; }
+  let done=false; const fin = x => { if(done) return; done=true; v.removeEventListener('seeked',h); clearTimeout(tm); r(x); };
+  const h = () => fin(true), tm = setTimeout(()=>fin(v.readyState >= 2), 4000);
+  v.addEventListener('seeked',h); v.currentTime=t; }); }
 
 function setProg(pct,txt){ $('pbar').style.width=$('spbar').style.width=pct+'%'; $('ptxt').textContent=$('sptxt').textContent=txt; }
 let wakeLock=null;
@@ -486,20 +517,26 @@ async function startAnalysis(redo){
   try{
     const fps = +$('fps').value;
     if (redo === true) clips.forEach(c=>c.frames=null);
-    const m = await getModel();
+    let m = await getModel((p,txt)=>{ if (txt) mstep=txt; setProg(p, `${mstep}… ${lmk?'':Math.round(p)+'% '}(só na primeira vez)`); });
+    let slow = 0;
     const weak = [];
     for (let ci=0; ci<clips.length; ci++){
       const c = clips[ci]; if (c.frames && c.fps===fps) continue;
       c.frames = null; await openClip(ci);
-      try{ await v.play(); }catch(e){} v.pause();
+      setProg(0, (clips.length>1 ? `Vídeo ${ci+1} de ${clips.length} · ` : '')+'Abrindo o vídeo…');
+      try{ await withTimeout(v.play(), 5000, 'play'); }catch(e){} v.pause();
+      if (!isFinite(v.duration) || !v.duration) throw new Error(BADVID(c.name));
       const n = Math.max(2, Math.floor(v.duration*fps)), frames = new Array(n).fill(null);
       data = { fps, frames }; res = null; $('res').classList.add('hidden'); $('hud').classList.add('hidden');
       const pre = clips.length>1 ? `Vídeo ${ci+1} de ${clips.length} · ` : '';
       const t0 = performance.now();
       for (let k=0;k<n;k++){
         if (cancel) break;
-        await seek(k/fps);
-        const r = m.detectForVideo(v, tsBase + Math.round(k*1000/fps) + 1);
+        if (!(await seek(k/fps))){ if (++slow >= 6) throw new Error('o celular não está conseguindo ler os quadros deste vídeo. Tente um vídeo mais curto (até 1 minuto) ou grave em 1080p'); continue; }
+        slow = 0;
+        let r;
+        try { r = m.detectForVideo(v, tsBase + Math.round(k*1000/fps) + 1); }
+        catch(e){ if (lmkDelegate !== 'GPU') throw e; console.warn('GPU falhou no quadro, trocando para CPU', e); m = await useCPU(); tsBase += 100000; r = m.detectForVideo(v, tsBase + Math.round(k*1000/fps) + 1); }
         if (r.landmarks && r.landmarks[0]) frames[k] = { lm: r.landmarks[0].map(p=>[p.x,p.y,p.visibility??1]), w: r.worldLandmarks[0].map(p=>[p.x,p.y,p.z]) };
         if (k%3===0){ draw(); const el=(performance.now()-t0)/1000, eta=el/(k+1)*(n-k-1);
           setProg(100*(k+1)/n, `${pre}${k<n*.35?'Encontrando o jogador':k<n*.7?'Medindo cada golpe':'Quase lá'}… ${Math.round(100*(k+1)/n)}% · cerca de ${Math.max(1,Math.ceil(eta))} s`); }
@@ -513,7 +550,7 @@ async function startAnalysis(redo){
     if (weak.length) fail(clips.length>1 ? `A IA quase não encontrou o jogador no vídeo ${weak.join(', ')}. Enquadre o corpo inteiro nos próximos.` : 'A IA não encontrou o jogador na maior parte do vídeo. Enquadre o corpo inteiro e tente de novo.');
     res = combine();
     const nv = clips.length>1 ? ` em ${clips.length} vídeos` : '';
-    $('ptxt').textContent = res.strokes.length ? `Pronto! ${res.strokes.length} golpes analisados${nv}. Veja o relatório abaixo.` : 'Não encontrei golpes. Veja as dicas de como filmar.';
+    $('ptxt').textContent = res.strokes.length ? `Pronto! ${res.strokes.length} ${res.strokes.length>1?'golpes analisados':'golpe analisado'}${nv}. Veja o relatório abaixo.` : 'Não encontrei golpes. Veja as dicas de como filmar.';
     $('stitle').textContent='Análise pronta';
     await openClip(0); hudKey=''; v.currentTime=0; render(); saveHist();
     $('res').classList.remove('hidden'); $('res').scrollIntoView({behavior:'smooth',block:'start'});
@@ -922,6 +959,8 @@ function route(){
 addEventListener('hashchange',route);
 /* ---------- app na tela inicial ---------- */
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* já vai baixando a IA em segundo plano, para estar pronta quando o vídeo for escolhido */
+window.addEventListener('load',()=>setTimeout(()=>{ if(!lmk && !(navigator.connection&&navigator.connection.saveData)) getModel().catch(()=>{}); },2500));
 {
   const IKEY='quadralab.inst.v1', standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
