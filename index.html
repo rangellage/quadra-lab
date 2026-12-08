@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quadra Lab</title>
-<meta name="claude:search" content="Protótipo de app de análise de golpes de tênis com IA: o jogador grava ou escolhe um vídeo do treino e a IA de pose detecta cada golpe, classifica forehand, backhand, saque e voleio e mede velocidade do punho, rotação, joelhos, cotovelo e altura do contato. Mostra relatório do treinador, melhor e pior golpe, gráfico de velocidade e replay em câmera lenta com esqueleto. Visual de quadra de saibro, parecido com apps de análise de tênis.">
+<meta name="claude:search" content="Protótipo de app de análise de golpes de tênis com IA: o jogador grava ou escolhe um vídeo do treino e a IA de pose detecta cada golpe, classifica forehand, backhand, saque e voleio e mede velocidade do punho, rotação, joelhos, cotovelo e altura do contato. Mostra relatório do treinador, melhor e pior golpe, gráfico de velocidade e replay em câmera lenta com esqueleto. Visual de quadra rápida azul, parecido com apps de análise de tênis.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: técnico e direto, como um boletim de treino de tênis.
-   IDEA: a própria quadra de saibro — linhas brancas sobre o pó de tijolo, bola amarela marcando os golpes.
+   IDEA: a própria quadra rápida — piso azul com fundo verde, linhas brancas, bola amarela marcando os golpes.
    PICTURE: o vídeo do jogador com esqueleto da IA, emoldurado como a quadra; a linha do tempo de velocidade com as bolas.
-   COLOUR and TYPE: saibro #b9502a dominante, branco das linhas, amarelo-bola de destaque; Barlow Condensed + Barlow.
-   LAYOUT: faixa de saibro no topo com o player, controles logo abaixo, depois relatório, golpes e histórico. */
-:root{color-scheme:light dark;--bg:light-dark(#f6efe9,#140d0a);--ink:light-dark(#22160f,#f4ebe4);--mute:light-dark(#6f5c50,#b9a597);--card:light-dark(#fff,#21160f);--line:light-dark(#e6d8cd,#3a2a20);--clay:light-dark(#b9502a,#8a3a1d);--clay2:light-dark(#a24521,#6e2e16);--ball:#d9f53a;--fh:#d9f53a;--bh:#ff7a59;--sv:#5cc8ff;--vo:#b394ff;--ok:light-dark(#1d7a4a,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+   COLOUR and TYPE: azul de quadra dura #2c5aa0 dominante, verde do entorno, branco das linhas, amarelo-bola de destaque; Barlow Condensed + Barlow.
+   LAYOUT: faixa azul da quadra no topo com o player, controles logo abaixo, depois relatório, golpes e histórico. */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f8,#0b1220);--ink:light-dark(#0f1a2a,#e9f0f8);--mute:light-dark(#55657b,#9fb0c6);--card:light-dark(#fff,#141e30);--line:light-dark(#dbe3ee,#26344b);--clay:light-dark(#2c5aa0,#21467f);--clay2:light-dark(#22487f,#173563);--surround:#2f7a55;--ball:#d9f53a;--fh:#d9f53a;--bh:#ff7a59;--sv:#5cc8ff;--vo:#b394ff;--ok:light-dark(#1d7a4a,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -30,9 +30,9 @@ button,select,input{font:inherit}
 .ballic{width:34px;height:34px;flex:none}
 .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;position:relative}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.stage{position:relative;background:#7c3318;border:3px solid #fff;border-radius:6px;aspect-ratio:16/10;overflow:hidden;box-shadow:0 18px 40px -20px rgba(0,0,0,.6)}
+.stage{position:relative;background:var(--surround);border:3px solid #fff;border-radius:6px;aspect-ratio:16/10;overflow:hidden;box-shadow:0 18px 40px -20px rgba(0,0,0,.6)}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.stage video{object-fit:contain;background:#3a170b}
+.stage video{object-fit:contain;background:#1f5a3e}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
 .empty svg{width:min(62%,340px);height:auto;opacity:.95}
 .empty p{margin:0;max-width:34ch}
@@ -41,12 +41,12 @@ button,select,input{font:inherit}
 .panel h3{margin-bottom:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn{min-height:44px;padding:10px 16px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.btn.pri{background:var(--ball);border-color:var(--ball);color:#22160f}
+.btn.pri{background:var(--ball);border-color:var(--ball);color:#0f1a2a}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn:focus-visible,.seg button:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;flex:1 1 140px}
 select{min-height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.2);color:#fff;padding:8px 10px;font-size:16px}
-select option{color:#22160f}
+select option{color:#0f1a2a}
 .bar{height:10px;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}
 .bar>i{display:block;height:100%;width:0;background:var(--ball);transition:width .2s}
 .small{font-size:14px;opacity:.9}
@@ -104,7 +104,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 @media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
 .form input,.form select{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:8px 10px;font-size:16px}
-.form select option{color:#22160f}
+.form select option{color:#0f1a2a}
 .level{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .level .badge{font:700 44px/1 "Barlow Condensed",sans-serif;color:var(--clay)}
 .drill{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -130,7 +130,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         <video id="vid" playsinline muted preload="auto" class="hidden"></video>
         <canvas id="cv"></canvas>
         <div class="empty" id="empty">
-          <svg viewBox="0 0 300 170" aria-hidden="true"><rect x="8" y="8" width="284" height="154" fill="none" stroke="#fff" stroke-width="3"/><path d="M8 30h284M8 140h284M150 8v154M70 30v110M230 30v110M70 85h160" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/><circle cx="208" cy="60" r="9" fill="#d9f53a"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="110" cy="58" r="6" fill="#fff"/><path d="M110 64v26M110 72l14-8 10-10M110 72l-10 12M110 90l-8 18M110 90l9 17"/></g></svg>
+          <svg viewBox="0 0 300 170" aria-hidden="true"><rect x="8" y="8" width="284" height="154" fill="#2c5aa0" stroke="#fff" stroke-width="3"/><path d="M8 30h284M8 140h284M150 8v154M70 30v110M230 30v110M70 85h160" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/><circle cx="208" cy="60" r="9" fill="#d9f53a"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="110" cy="58" r="6" fill="#fff"/><path d="M110 64v26M110 72l14-8 10-10M110 72l-10 12M110 90l-8 18M110 90l9 17"/></g></svg>
           <p>Grave ou escolha um vídeo do treino. O corpo todo precisa aparecer no quadro.</p>
           <div class="row" style="justify-content:center">
             <label class="btn pri" for="fcam">Gravar vídeo</label>
@@ -190,7 +190,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <h2 style="margin:28px 0 10px">Golpe a golpe</h2>
   <div class="strip" id="strip"></div>
   <div class="card" id="detail"></div>
-  <div class="row" style="margin-top:14px"><button class="btn pri" id="bcopy" style="color:#22160f">Copiar resumo</button><span class="small" id="copied" style="color:var(--mute)"></span></div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" id="bcopy" style="color:#0f1a2a">Copiar resumo</button><span class="small" id="copied" style="color:var(--mute)"></span></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -210,7 +210,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <label>Há quanto tempo joga<select id="p_exp"><option value="0">Menos de 1 ano</option><option value="1">1 a 3 anos</option><option value="3">3 a 10 anos</option><option value="10">Mais de 10 anos</option></select></label>
     <label>Treinos por semana<select id="p_freq"><option>1</option><option selected>2</option><option>3</option><option>4+</option></select></label>
     <label>Objetivo<select id="p_goal"><option>Mais consistência</option><option>Mais potência</option><option>Melhorar o saque</option><option>Competir em torneios</option></select></label>
-    <div style="grid-column:1/-1" class="row"><button class="btn pri" style="color:#22160f">Salvar perfil</button><span class="small" id="psaved" style="color:var(--mute)"></span></div>
+    <div style="grid-column:1/-1" class="row"><button class="btn pri" style="color:#0f1a2a">Salvar perfil</button><span class="small" id="psaved" style="color:var(--mute)"></span></div>
   </form>
 </div></section>
 </main>
@@ -327,7 +327,7 @@ function draw(){
   ctx.lineCap='round';
   for (const [a,b] of BONES){ const on=dom.includes(a)&&dom.includes(b); ctx.strokeStyle=on?'#d9f53a':'rgba(255,255,255,.9)'; ctx.lineWidth=on?5:3; ctx.beginPath(); ctx.moveTo(...P(f.lm[a])); ctx.lineTo(...P(f.lm[b])); ctx.stroke(); }
   ctx.fillStyle='#fff'; for (const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){ const [x,y]=P(f.lm[i]); ctx.beginPath(); ctx.arc(x,y,i===0?6:3.5,0,7); ctx.fill(); }
-  if (res){ const st=res.strokes.find(x=>Math.abs(x.t-v.currentTime)<0.35); if(st){ ctx.font='700 22px "Barlow Condensed",sans-serif'; const txt=`#${st.n} ${st.type}${st.twoHand?' 2 mãos':''} · ${Math.round(st.m.speed)} km/h`; const w=ctx.measureText(txt).width+20; ctx.fillStyle='rgba(20,10,6,.72)'; ctx.fillRect(12,12,w,34); ctx.fillStyle=HEX[st.type]; ctx.fillText(txt,22,37); } }
+  if (res){ const st=res.strokes.find(x=>Math.abs(x.t-v.currentTime)<0.35); if(st){ ctx.font='700 22px "Barlow Condensed",sans-serif'; const txt=`#${st.n} ${st.type}${st.twoHand?' 2 mãos':''} · ${Math.round(st.m.speed)} km/h`; const w=ctx.measureText(txt).width+20; ctx.fillStyle='rgba(8,16,32,.72)'; ctx.fillRect(12,12,w,34); ctx.fillStyle=HEX[st.type]; ctx.fillText(txt,22,37); } }
 }
 function loop(){ if (stopAt!=null && v.currentTime>=stopAt){ v.pause(); stopAt=null; } draw(); moveHead(); if(!v.paused) requestAnimationFrame(loop); }
 v.addEventListener('play',()=>{ $('bplay').textContent='❚❚ Pausar'; requestAnimationFrame(loop); });
@@ -397,7 +397,7 @@ function select(i){
   const x=res&&res.strokes[i]; if(!x){ $('detail').innerHTML=''; return; }
   const ref=QL.REF[x.type];
   const rows=Object.keys(QL.MET).filter(k=>x.m[k]!=null).map(k=>{ const s=x.status[k]; return `<tr><td>${QL.MET[k].l}</td><td class="num">${fmt(k,x.m[k])}</td><td>${refTxt(k,ref[k])}</td><td class="${s==='ok'?'st-ok':s?'st-bad':''}">${s==='ok'?'Dentro':s==='lo'?'Abaixo':s==='hi'?'Acima':'—'}</td></tr>`; }).join('');
-  $('detail').innerHTML = `<div class="row" style="justify-content:space-between"><h3>#${x.n} ${x.type}${x.twoHand?' (2 mãos)':''} · ${x.t.toFixed(2)} s</h3><button class="btn pri" id="bslow" style="color:#22160f">Ver em câmera lenta</button></div>
+  $('detail').innerHTML = `<div class="row" style="justify-content:space-between"><h3>#${x.n} ${x.type}${x.twoHand?' (2 mãos)':''} · ${x.t.toFixed(2)} s</h3><button class="btn pri" id="bslow" style="color:#0f1a2a">Ver em câmera lenta</button></div>
     <p class="small" style="color:var(--mute);margin:4px 0 10px">Punho a ${Math.round(x.m.speed)} km/h · nota técnica ${x.score}/100</p>
     <table class="stack"><thead><tr><th>Medida</th><th class="num">Você</th><th>Referência</th><th>Situação</th></tr></thead><tbody>${rows}</tbody></table>
     ${x.tips.length?`<h3 style="font-size:18px;margin-top:14px">Dicas para este golpe</h3><ul class="tips" style="font-size:15px">${x.tips.slice(0,3).map(t=>`<li>${esc(t.t)}</li>`).join('')}</ul>`:'<p>Golpe dentro de todas as faixas de referência.</p>'}`;
@@ -419,7 +419,7 @@ function drawChart(){
     + `<text x="${pl}" y="11" font-size="12" fill="var(--mute)">km/h</text>`
     + `<path d="${d}" fill="none" stroke="var(--clay)" stroke-width="1.6"/>`
     + `<line id="head" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".6"/>`
-    + res.strokes.map((x,i)=>`<g data-i="${i}" style="cursor:pointer"><circle cx="${X(x.t)}" cy="${Y(x.m.speed)}" r="14" fill="transparent"/><circle cx="${X(x.t)}" cy="${Y(x.m.speed)}" r="7" fill="${HEX[x.type]}" stroke="#22160f" stroke-width="1.5"/></g>`).join('');
+    + res.strokes.map((x,i)=>`<g data-i="${i}" style="cursor:pointer"><circle cx="${X(x.t)}" cy="${Y(x.m.speed)}" r="14" fill="transparent"/><circle cx="${X(x.t)}" cy="${Y(x.m.speed)}" r="7" fill="${HEX[x.type]}" stroke="#0f1a2a" stroke-width="1.5"/></g>`).join('');
   chart.querySelectorAll('g[data-i]').forEach(g=>g.onclick=()=>playStroke(+g.dataset.i));
   head=chart.querySelector('#head'); chart._X=X; moveHead();
 }
@@ -479,14 +479,14 @@ function drawEvo(){
   const pl=W<520?30:40, pr=40, pt=16, pb=28, n=h.length;
   const X=i=>n===1?(pl+W-pr)/2:pl+(W-pl-pr)*i/(n-1), Y=v=>pt+(H-pt-pb)*(1-v/100);
   const spMax=Math.max(40,...h.flatMap(x=>Object.values(x.by).map(b=>b.avg)))*1.1, Ys=v=>pt+(H-pt-pb)*(1-v/spMax);
-  const line=(vals,col,yf,w)=>{ let d='',pts=''; vals.forEach((v,i)=>{ if(v==null) return; d+=(d?'L':'M')+X(i).toFixed(1)+' '+yf(v).toFixed(1); pts+=`<circle cx="${X(i)}" cy="${yf(v)}" r="4" fill="${col}" stroke="#22160f" stroke-width="1"/>`; }); return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/>`+pts; };
+  const line=(vals,col,yf,w)=>{ let d='',pts=''; vals.forEach((v,i)=>{ if(v==null) return; d+=(d?'L':'M')+X(i).toFixed(1)+' '+yf(v).toFixed(1); pts+=`<circle cx="${X(i)}" cy="${yf(v)}" r="4" fill="${col}" stroke="#0f1a2a" stroke-width="1"/>`; }); return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/>`+pts; };
   let g=[0,25,50,75,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--mute)">${v}</text>`).join('');
   g+=[0,.5,1].map(f=>`<text x="${W-pr+6}" y="${Ys(spMax*f/1.1)+4}" font-size="12" fill="var(--mute)">${Math.round(spMax*f/1.1)}</text>`).join('');
   g+=`<text x="${pl}" y="11" font-size="12" fill="var(--mute)">nota</text><text x="${W-pr}" y="11" font-size="12" fill="var(--mute)">km/h</text>`;
   const step=Math.max(1,Math.ceil(n/(W<520?4:8)));
   g+=h.map((x,i)=>i%step===0||i===n-1?`<text x="${X(i)}" y="${H-8}" font-size="12" text-anchor="middle" fill="var(--mute)">${esc(x.when.split(' ')[0].slice(0,5))}</text>`:'').join('');
   for(const t of ['Forehand','Backhand','Saque']) g+=line(h.map(x=>x.by[t]?x.by[t].avg:null),HEX[t],Ys,1.5);
-  g+=line(h.map(x=>x.score),'#b9502a',Y,3);
+  g+=line(h.map(x=>x.score),'#2c5aa0',Y,3);
   echart.innerHTML=g;
 }
 new ResizeObserver(drawEvo).observe(echart);
