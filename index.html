@@ -143,6 +143,12 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .mref{grid-column:1/-1;font-size:13px;color:var(--mute);padding-left:30px}
 .pill{font-size:13px;font-weight:700;text-align:center;border-radius:999px;padding:3px 0;background:var(--line)}
 .pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.pill.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.partner{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;opacity:.95}
+.plogo{display:inline-block;width:92px}
+@media(max-width:480px){.brand{flex-wrap:nowrap}.brand h1{font-size:32px}.partner .plogo{width:64px}.partner span{display:none}.brand p{display:none}.brand+.grid{margin-top:0}}.plogo svg{width:100%;height:auto;display:block}
+.onblogo{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;padding:10px;border-radius:12px;background:#0a1f4f;color:#fff;font-size:13px}
+.onblogo b{font:italic 800 20px/1 Barlow,sans-serif}.onblogo .plogo{width:84px}
+.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;color:var(--mute);font-size:14px}.foot .plogo{width:110px;background:#0a1f4f;border-radius:10px;padding:8px}
 .btnd{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
@@ -151,7 +157,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <div class="brand">
     <svg class="ballic" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#a3e03b"/><path d="M5 9c6 3 9 9 7 17M29 25c-6-3-9-9-7-17" stroke="#fff" stroke-width="2.2" fill="none"/></svg>
     <h1>Quadra Lab</h1>
-    <p>Grave seu treino, a IA encontra cada golpe e mede o seu movimento.</p>
+    <div class="partner"><span>com</span><i class="plogo" data-logo></i></div>
+    <p style="flex-basis:100%">Grave seu treino, a IA encontra cada golpe e mede o seu movimento.</p>
   </div>
   <div class="grid">
     <div>
@@ -232,6 +239,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
 <section class="band"><div class="wrap">
   <p class="note">As medidas vêm de uma IA de pose (MediaPipe) aplicada a um vídeo 2D, então são estimativas: velocidade é a do punho (não da raquete nem da bola) e as faixas de referência são aproximadas. O vídeo é processado no próprio aparelho e não sai dele.</p>
+  <div class="foot"><span>Desenvolvido em parceria com</span><i class="plogo" data-logo></i></div>
 </div></section>
 </main>
 
@@ -273,6 +281,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
 <div class="onb hidden" id="onb" role="dialog" aria-modal="true" aria-label="Boas-vindas">
   <div class="onbbox">
+    <div class="onblogo"><b>Quadra Lab</b><span>com</span><i class="plogo" data-logo></i></div>
     <div class="onbtrack" id="onbtrack">
       <section class="slide"><div class="sart" data-art="0"></div><h2>Seu professor de tênis no bolso</h2><p>Coloque o celular no tripé e grave o seu treino. Só isso.</p></section>
       <section class="slide"><div class="sart" data-art="1"></div><h2>A IA assiste e corrige</h2><p>Ela encontra cada golpe, mede o movimento e diz o que fazer melhor, como um professor.</p></section>
@@ -617,6 +626,7 @@ function openMetric(k){ const e=EXPL[k]||['',''], r=res&&sel>=0&&res.strokes[sel
   openModal(`<h2 id="mtitle">${QL.MET[k].l}</h2>${ART.metric(k)}<p>${e[0]}</p><p><b>Dica do professor:</b> ${e[1]}</p>${r&&r.m[k]!=null?`<p class="small" style="color:var(--mute)">No golpe #${r.n}: ${fmt(k,r.m[k])} · referência ${refTxt(k,QL.REF[r.type][k])}</p>`:''}`); }
 $('bhow').onclick=()=>openModal(`<h2 id="mtitle">Onde colocar o celular</h2>${ART.film()}<p><b>A · Atrás da linha de fundo</b> (melhor): o celular fica centralizado, a uns 3–4 m atrás de você, e pega forehand e backhand iguais.</p><p><b>B · Na lateral</b>: bom para ver o saque e a altura do contato.</p>${ART.filmSide()}<p>Tripé a 1–1,5 m do chão e o corpo inteiro no quadro, dos pés à raquete levantada.</p>`);
 $('howside').innerHTML=ART.filmSide();
+document.querySelectorAll('[data-logo]').forEach(e=>e.innerHTML=ART.logo());
 
 /* ---------- boas-vindas ---------- */
 const OKEY='quadralab.onboard.v1';
