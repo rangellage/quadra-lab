@@ -149,6 +149,20 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .onblogo{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;padding:10px;border-radius:12px;background:#0a1f4f;color:#fff;font-size:13px}
 .onblogo b{font:italic 800 20px/1 Barlow,sans-serif}.onblogo .plogo{width:84px}
 .foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;color:var(--mute);font-size:14px}.foot .plogo{width:110px;background:#0a1f4f;border-radius:10px;padding:8px}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:10px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);border-radius:8px;overflow:hidden}
+.hc{background:#0a1f4f;padding:8px 10px;min-height:62px;display:flex;flex-direction:column}
+.hc.wide{grid-column:span 3}
+@media(min-width:601px){.hud{grid-template-columns:repeat(6,minmax(0,1fr))}.hc{grid-column:span 2}.hc.wide{grid-column:span 3}}
+.hc small{font-size:12px;opacity:.75;color:#fff}
+.hc b{font:italic 800 30px/1.1 Barlow,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.hc em{font-style:normal;font-size:12px;color:var(--ball)}
+.hbars{display:flex;align-items:flex-end;gap:4px;height:44px;margin-top:4px}
+.hbars i{flex:0 0 14px;border-radius:3px 3px 0 0;min-height:4px;transition:height .3s}
+.hseq{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hseq span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:2px solid rgba(255,255,255,.35);color:#fff}
+.hseq span.on{color:#0b1a3d}
+.hseq span.cur{outline:2px solid #fff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.hbars i{transition:none}}
 .btnd{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
@@ -175,6 +189,13 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
           </div>
           <button class="link" id="bdemo">Ver um exemplo antes →</button>
         </div>
+      </div>
+      <div class="hud hidden" id="hud" aria-live="polite">
+        <div class="hc"><small>golpes</small><b id="h_n">0</b></div>
+        <div class="hc"><small>forehand / backhand</small><b><span id="h_fh">0</span> / <span id="h_bh">0</span></b><em id="h_sv"></em></div>
+        <div class="hc"><small>último golpe</small><b id="h_sp">–</b><em id="h_ty">km/h no punho</em></div>
+        <div class="hc wide"><small>velocidade golpe a golpe</small><div class="hbars" id="h_bars"></div></div>
+        <div class="hc wide"><small>sequência</small><div class="hseq" id="h_seq"></div></div>
       </div>
       <input id="fcam" type="file" accept="video/*" capture="environment" class="hidden">
       <input id="fgal" type="file" accept="video/*" class="hidden">
@@ -332,7 +353,7 @@ function loadFile(f){
   okMsg(); fileName = f.name || 'vídeo';
   if (v.src) URL.revokeObjectURL(v.src);
   v.src = URL.createObjectURL(f); v.classList.remove('hidden'); $('empty').classList.add('hidden'); $('stage').classList.remove('isempty');
-  data = null; res = null; sel = -1; $('res').classList.add('hidden'); $('demo').classList.add('hidden'); $('demobar').classList.add('hidden'); $('pctl').classList.remove('hidden');
+  data = null; res = null; sel = -1; $('res').classList.add('hidden'); hudKey=''; $('hud').classList.add('hidden'); $('demo').classList.add('hidden'); $('demobar').classList.add('hidden'); $('pctl').classList.remove('hidden');
   $('fname').textContent = 'Vídeo: ' + fileName;
   v.onloadedmetadata = () => { $('bgo').disabled = false; $('bplay').disabled = false; $('fname').textContent = `Vídeo: ${fileName} · ${v.duration.toFixed(1)} s`; sizeCanvas(); draw(); startAnalysis(); };
   v.onerror = () => fail('Não consegui abrir este vídeo. Tente MP4 ou MOV gravado pelo celular.');
@@ -368,7 +389,7 @@ async function startAnalysis(){
     res = QL.analyze(data, { hand: $('hand').value });
     $('ptxt').textContent = res.strokes.length ? `Pronto! ${res.strokes.length} golpes analisados. Veja o relatório abaixo.` : 'Não encontrei golpes neste vídeo. Veja as dicas de como filmar.';
     $('stitle').textContent='Análise pronta';
-    render(); saveHist();
+    hudKey=''; v.currentTime=0; render(); saveHist();
     $('res').classList.remove('hidden'); $('res').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){ console.error(e); fail('Falha ao analisar: '+(e && e.message || e)); }
   finally{ busy=false; $('bgo').disabled=false; $('bstop').classList.add('hidden'); }
@@ -490,7 +511,7 @@ function drawChart(){
   chart.querySelectorAll('g[data-i]').forEach(g=>g.onclick=()=>playStroke(+g.dataset.i));
   head=chart.querySelector('#head'); chart._X=X; moveHead();
 }
-function moveHead(){ if(head&&res&&res.demo){ head.setAttribute('opacity','0'); return; } if(head&&chart._X){ head.setAttribute('opacity','.6'); const x=chart._X(v.currentTime||0); head.setAttribute('x1',x); head.setAttribute('x2',x); } }
+function moveHead(){ updateHud(res&&res.demo?Infinity:(v.currentTime||0)); if(head&&res&&res.demo){ head.setAttribute('opacity','0'); return; } if(head&&chart._X){ head.setAttribute('opacity','.6'); const x=chart._X(v.currentTime||0); head.setAttribute('x1',x); head.setAttribute('x2',x); } }
 const ro=new ResizeObserver(drawChart); ro.observe(chart);
 
 /* ---------- resumo e histórico ---------- */
@@ -606,6 +627,23 @@ function renderTreinos(){
   $('tlist').querySelectorAll('input[data-id]').forEach(c=>c.onchange=()=>{ const d=loadDone(); if(c.checked) d[c.dataset.id]=1; else delete d[c.dataset.id]; try{ localStorage.setItem(DKEY,JSON.stringify(d)); }catch(e){} renderTreinos(); });
 }
 
+/* ---------- painel ao vivo ---------- */
+let hudKey='';
+function updateHud(t){
+  if(!res){ $('hud').classList.add('hidden'); return; }
+  $('hud').classList.remove('hidden');
+  const done=res.strokes.filter(x=>x.t<=t+0.05), last=done[done.length-1];
+  const key=done.length+'|'+(res.demo?1:0); if(key===hudKey) return; hudKey=key;
+  const c=k=>done.filter(x=>x.type===k).length;
+  $('h_n').textContent=done.length; $('h_fh').textContent=c('Forehand'); $('h_bh').textContent=c('Backhand');
+  const sv=c('Saque'), vo=c('Voleio'); $('h_sv').textContent=[sv?`${sv} saque${sv>1?'s':''}`:'', vo?`${vo} voleio${vo>1?'s':''}`:''].filter(Boolean).join(' · ');
+  $('h_sp').textContent=last?Math.round(last.m.speed):'–'; $('h_ty').textContent=last?`km/h · ${last.type}`:'km/h no punho';
+  const mx=Math.max(1,...res.strokes.map(x=>x.m.speed)), recent=done.slice(-14);
+  $('h_bars').innerHTML=recent.map(x=>`<i style="height:${Math.max(8,100*x.m.speed/mx)}%;background:${HEX[x.type]}" title="#${x.n} ${x.type} ${Math.round(x.m.speed)} km/h"></i>`).join('')||'<span style="font-size:12px;color:#fff;opacity:.6">aparece a cada golpe</span>';
+  const total=res.strokes.length, start=Math.max(0,done.length-9), seq=res.strokes.slice(start,Math.min(total,start+10));
+  $('h_seq').innerHTML=seq.map(x=>{ const on=x.t<=t+0.05; return `<span class="${on?'on':''} ${last&&x.n===last.n?'cur':''}" style="${on?`background:${HEX[x.type]};border-color:${HEX[x.type]}`:''}">${x.n}</span>`; }).join('');
+}
+
 /* ---------- explicações das medidas ---------- */
 const EXPL={
   rot:['Quanto os ombros giram do começo da preparação até o fim do golpe. É o motor do golpe: o giro do tronco gera a maior parte da força, não o braço.','Prepare cedo levando o ombro da frente até apontar para a bola.'],
@@ -660,7 +698,7 @@ function showDemo(){
   res={hand:'R',fps,speed,strokes,summary:QL.summarize(strokes,dur,1),demo:true}; data=null;
   $('demo').innerHTML=ART.demoStage(); $('demo').classList.remove('hidden'); $('empty').classList.add('hidden'); $('stage').classList.remove('isempty'); $('pctl').classList.add('hidden');
   $('demobar').classList.remove('hidden'); $('res').classList.remove('hidden');
-  render(); $('res').scrollIntoView({behavior:'smooth',block:'start'});
+  hudKey=''; render(); $('res').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('bdemo').onclick=showDemo;
 
