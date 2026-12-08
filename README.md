@@ -1,0 +1,29 @@
+# Quadra Lab — protótipo
+
+App web de análise de golpes de tênis com IA de pose (MediaPipe Pose Landmarker 1.2.3, roda 100% no aparelho).
+
+Foco: jogo individual, a IA no papel de professor (sem a parte social de marcar jogos).
+
+## Abas
+- **Perfil** — nome, mão, backhand, experiência, objetivo; nível estimado pela IA
+- **Espelho** — grava/escolhe o vídeo, analisa, relatório do professor, golpe a golpe em câmera lenta
+- **Evolução** — nota técnica e velocidade por sessão, primeira × mais recente
+- **Treinos** — exercícios montados a partir dos pontos fracos que mais se repetem, com check de feito
+
+## Arquivos
+- `index.html` — interface das 4 abas
+- `analysis.js` — motor de análise: detecção de golpes, classificação (forehand, backhand, saque, voleio, 2 mãos) e métricas
+- `vision_bundle.mjs`, `wasm/`, `pose_landmarker_full.task` — IA de pose (Google MediaPipe, Apache 2.0)
+
+## Rodar
+```
+python -m http.server 8765
+```
+Abrir `http://<ip-do-pc>:8765/app/` no celular (mesma rede Wi-Fi).
+
+## Caminho até a loja
+1. Validar com vídeos reais de treino e calibrar as faixas de `REF` em `analysis.js`.
+2. Empacotar com Capacitor (mesmo código → app iOS e Android) e trocar o upload de vídeo pela câmera ao vivo.
+3. Rastreamento da bola e da quadra (modelo YOLO treinado em tênis) para velocidade da bola, dentro/fora e placar — o que diferencia o SwingVision.
+4. Treinador com LLM (Claude) recebendo as métricas e escrevendo o relatório; conta de usuário e histórico na nuvem.
+5. Publicar: Apple Developer (US$ 99/ano) e Google Play (US$ 25 uma vez).
