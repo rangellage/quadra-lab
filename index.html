@@ -49,6 +49,9 @@ button,select,input{font:inherit}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;flex:1 1 140px}
 select{min-height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.2);color:#fff;padding:8px 10px;font-size:16px}
 select option{color:#0f1a2a}
+.sin{min-height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.2);color:#fff;padding:8px 10px;font-size:16px;width:100%;color-scheme:dark}.sin::placeholder{color:rgba(255,255,255,.6)}
+.clipbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.clips{display:flex;flex-wrap:wrap;gap:6px}.clips button{min-height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;padding:4px 12px;cursor:pointer;font-size:14px}.clips button[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:#0b1a3d;font-weight:700}.clips button:disabled{opacity:.6;cursor:default}
+.efilt select{min-height:40px;color:var(--ink);background:var(--card);border-color:var(--line)}
 .bar{height:10px;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}
 .bar>i{display:block;height:100%;width:0;background:var(--ball);transition:width .2s}
 .small{font-size:14px;opacity:.9}
@@ -213,6 +216,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
             <label class="btn pri big" for="fcam">● Gravar treino</label>
             <label class="btn" for="fgal">Escolher da galeria</label>
           </div>
+          <p class="small" style="margin:2px 0 0;opacity:.85">Dá para escolher vários vídeos do mesmo treino: eles viram um relatório só.</p>
           <button class="link" id="bdemo">Ver um exemplo antes →</button>
         </div>
       </div>
@@ -224,7 +228,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         <div class="hc wide"><small>sequência</small><div class="hseq" id="h_seq"></div></div>
       </div>
       <input id="fcam" type="file" accept="video/*" capture="environment" class="hidden">
-      <input id="fgal" type="file" accept="video/*" class="hidden">
+      <input id="fgal" type="file" accept="video/*" multiple class="hidden">
+      <input id="fadd" type="file" accept="video/*" multiple class="hidden">
       <div class="row hidden" id="pctl" style="margin-top:10px">
         <button class="btn" id="bplay" disabled>▶ Tocar</button>
         <div class="seg" role="group" aria-label="Velocidade">
@@ -232,10 +237,17 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         </div>
         <button class="btn" id="bprev" disabled aria-label="Golpe anterior">◀ Golpe</button>
         <button class="btn" id="bnext" disabled aria-label="Próximo golpe">Golpe ▶</button>
-        <label class="btn" for="fgal" style="margin-left:auto">Trocar vídeo</label>
+        <label class="btn" for="fgal" style="margin-left:auto">Novo treino</label>
       </div>
+      <div class="clipbar hidden" id="clipbar"><div class="clips" id="clips"></div><label class="btn" for="fadd">+ Adicionar outro vídeo deste treino</label></div>
     </div>
     <div class="side">
+      <div class="panel">
+        <h3>Aula</h3>
+        <div class="row"><label class="f">Aluno<input class="sin" id="s_student" list="students" placeholder="Nome do aluno" autocomplete="off"></label><label class="f">Data da aula<input class="sin" id="s_date" type="date"></label></div>
+        <datalist id="students"></datalist>
+        <p class="small" style="margin:8px 0 0;opacity:.8">O nome fica salvo para as próximas aulas e vai no relatório.</p>
+      </div>
       <div class="panel" id="spanel">
         <h3 id="stitle">Como funciona</h3>
         <ol class="steps" id="steps">
@@ -311,6 +323,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 <main class="view" id="v-evolucao">
 <section class="band phead"><div class="wrap"><h2 id="etitle">Sua evolução</h2><p id="esub">Cada sessão analisada entra aqui. Compare a nota técnica e a velocidade ao longo das semanas.</p></div></section>
 <section class="band"><div class="wrap">
+  <div class="row efilt hidden" id="efilt" style="margin-bottom:12px"><label class="rname">Aluno <select id="estu"></select></label></div>
   <div class="fig" style="height:260px"><svg id="echart" role="img" aria-label="Nota técnica e velocidade por sessão"></svg></div>
   <div class="legend"><span><i class="dot" style="background:var(--clay)"></i>Nota técnica (0–100)</span><span><i class="dot" style="background:var(--fh)"></i>Forehand km/h</span><span><i class="dot" style="background:var(--bh)"></i>Backhand km/h</span><span><i class="dot" style="background:var(--sv)"></i>Saque km/h</span></div>
   <div class="card" id="ecompare" style="margin-top:18px"></div>
@@ -384,54 +397,107 @@ async function getModel(){
   return lmk;
 }
 
-function loadFile(f){
-  if (!f) return;
-  okMsg(); fileName = f.name || 'vídeo';
-  if (v.src) URL.revokeObjectURL(v.src);
-  v.src = URL.createObjectURL(f); v.classList.remove('hidden'); $('empty').classList.add('hidden'); $('stage').classList.remove('isempty');
-  data = null; res = null; sel = -1; $('res').classList.add('hidden'); hudKey=''; $('hud').classList.add('hidden'); $('demo').classList.add('hidden'); $('demobar').classList.add('hidden'); $('pctl').classList.remove('hidden');
-  $('fname').textContent = 'Vídeo: ' + fileName;
-  v.onloadedmetadata = () => { $('bgo').disabled = false; $('bplay').disabled = false; $('fname').textContent = `Vídeo: ${fileName} · ${v.duration.toFixed(1)} s`; sizeCanvas(); draw(); startAnalysis(); };
-  v.onerror = () => fail('Não consegui abrir este vídeo. Tente MP4 ou MOV gravado pelo celular.');
+/* ---------- vídeos do treino (um ou vários) ---------- */
+let clips = [], cur = -1, sid = 0;
+const GAP = 1; // segundos de separação entre um vídeo e outro na linha do tempo
+const fmtDur = s => s>=60 ? `${Math.floor(s/60)} min ${String(Math.round(s%60)).padStart(2,'0')} s` : `${s.toFixed(1)} s`;
+function clipLabel(){ return clips.length>1 ? `${clips.length} vídeos` : (clips[0] ? clips[0].name : ''); }
+function gt(){ return (clips[cur] && clips[cur].off || 0) + (v.currentTime || 0); }
+function renderClips(){
+  fileName = clipLabel();
+  $('clipbar').classList.toggle('hidden', !clips.length);
+  $('clips').innerHTML = clips.length>1 ? clips.map((c,i)=>`<button data-c="${i}" aria-pressed="${i===cur}" ${c.frames||i===cur?'':'disabled'}>Vídeo ${i+1}${c.dur?` · ${Math.round(c.dur)} s`:''}${c.frames?'':i===cur&&busy?' · analisando':' · na fila'}</button>`).join('') : '';
+  $('clips').querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{ if(busy) return; await openClip(+b.dataset.c); v.currentTime=0; });
+  const tot = clips.reduce((a,c)=>a+(c.dur||0),0);
+  $('fname').textContent = !clips.length ? '' : clips.length>1 ? `${clips.length} vídeos deste treino · ${fmtDur(tot)} no total` : `Vídeo: ${clips[0].name}${clips[0].dur?' · '+clips[0].dur.toFixed(1)+' s':''}`;
 }
-$('fcam').onchange = e => loadFile(e.target.files[0]);
-$('fgal').onchange = e => loadFile(e.target.files[0]);
+function openClip(i){
+  return new Promise((ok,no)=>{
+    const c = clips[i]; cur = i; data = c.frames ? { fps:c.fps, frames:c.frames } : null;
+    if (v.src === c.url){ renderClips(); draw(); ok(); return; }
+    v.onloadedmetadata = () => { c.dur = v.duration; $('bgo').disabled=false; $('bplay').disabled=false; sizeCanvas(); draw(); renderClips(); ok(); };
+    v.onerror = () => no(new Error(`não consegui abrir o vídeo "${c.name}". Tente MP4 ou MOV gravado pelo celular`));
+    v.src = c.url;
+  });
+}
+function addFiles(list, fresh){
+  const fs = [...(list||[])].filter(Boolean); if (!fs.length) return;
+  if (busy && fresh){ fail('Espere a análise atual terminar (ou toque em Cancelar) para começar um novo treino.'); return; }
+  okMsg();
+  if (fresh || !clips.length){
+    clips.forEach(c=>URL.revokeObjectURL(c.url)); clips=[]; cur=-1; sid=Date.now(); v.removeAttribute('src');
+    data=null; res=null; sel=-1; $('res').classList.add('hidden'); hudKey=''; $('hud').classList.add('hidden');
+  }
+  fs.forEach(f=>clips.push({ name:f.name||'vídeo', url:URL.createObjectURL(f), frames:null, fps:0, dur:0, off:0, seen:0 }));
+  v.classList.remove('hidden'); $('empty').classList.add('hidden'); $('stage').classList.remove('isempty');
+  $('demo').classList.add('hidden'); $('demobar').classList.add('hidden'); $('pctl').classList.remove('hidden');
+  renderClips();
+  if (!busy) startAnalysis();
+}
+$('fcam').onchange = e => { addFiles(e.target.files, !clips.length); e.target.value=''; };
+$('fgal').onchange = e => { addFiles(e.target.files, true); e.target.value=''; };
+$('fadd').onchange = e => { addFiles(e.target.files, false); e.target.value=''; };
 
 function seek(t){ return new Promise(r => { const h=()=>{ v.removeEventListener('seeked',h); r(); }; v.addEventListener('seeked',h); v.currentTime=t; }); }
 
-async function startAnalysis(){
-  if (busy) return; busy=true;
+function combine(){
+  const fps = clips[0].fps, gap = Math.round(GAP*fps); let frames = [];
+  clips.forEach((c,i)=>{ if (i) frames = frames.concat(new Array(gap).fill(null)); c.off = frames.length/fps; frames = frames.concat(c.frames); });
+  const r = QL.analyze({ fps, frames }, { hand: $('hand').value });
+  r.strokes.forEach(s=>{ let ci=0; clips.forEach((c,i)=>{ if (s.t >= c.off - 0.01) ci=i; }); s.clip=ci; s.tl=s.t-clips[ci].off; });
+  const dur = clips.reduce((a,c)=>a+c.frames.length/fps,0), seen = clips.reduce((a,c)=>a+c.seen,0), tot = clips.reduce((a,c)=>a+c.frames.length,0);
+  r.summary = QL.summarize(r.strokes, dur, tot ? seen/tot : 0);
+  return r;
+}
+
+async function startAnalysis(redo){
+  if (busy || !clips.length) return; busy=true;
   okMsg(); cancel=false; $('stitle').textContent='Analisando o seu treino';
   $('bgo').disabled=true; $('bstop').classList.remove('hidden'); $('prog').classList.remove('hidden'); $('steps').classList.add('hidden');
   $('pbar').style.width='0%'; $('ptxt').textContent='Preparando o professor… (na primeira vez leva alguns segundos)';
   try{
-    try{ await v.play(); }catch(e){} v.pause();
+    const fps = +$('fps').value;
+    if (redo === true) clips.forEach(c=>c.frames=null);
     const m = await getModel();
-    const fps = +$('fps').value, n = Math.max(2, Math.floor(v.duration*fps)), frames = new Array(n).fill(null);
-    data = { fps, frames }; res = null;
-    const t0 = performance.now();
-    for (let k=0;k<n;k++){
-      if (cancel) break;
-      await seek(k/fps);
-      const r = m.detectForVideo(v, tsBase + Math.round(k*1000/fps) + 1);
-      if (r.landmarks && r.landmarks[0]) frames[k] = { lm: r.landmarks[0].map(p=>[p.x,p.y,p.visibility??1]), w: r.worldLandmarks[0].map(p=>[p.x,p.y,p.z]) };
-      if (k%3===0){ draw(); const el=(performance.now()-t0)/1000, eta=el/(k+1)*(n-k-1);
-        $('pbar').style.width=(100*(k+1)/n)+'%'; $('ptxt').textContent=`${k<n*.35?'Encontrando o jogador':k<n*.7?'Medindo cada golpe':'Quase lá'}… ${Math.round(100*(k+1)/n)}% · cerca de ${Math.max(1,Math.ceil(eta))} s`; }
+    const weak = [];
+    for (let ci=0; ci<clips.length; ci++){
+      const c = clips[ci]; if (c.frames && c.fps===fps) continue;
+      c.frames = null; await openClip(ci);
+      try{ await v.play(); }catch(e){} v.pause();
+      const n = Math.max(2, Math.floor(v.duration*fps)), frames = new Array(n).fill(null);
+      data = { fps, frames }; res = null; $('res').classList.add('hidden'); $('hud').classList.add('hidden');
+      const pre = clips.length>1 ? `Vídeo ${ci+1} de ${clips.length} · ` : '';
+      const t0 = performance.now();
+      for (let k=0;k<n;k++){
+        if (cancel) break;
+        await seek(k/fps);
+        const r = m.detectForVideo(v, tsBase + Math.round(k*1000/fps) + 1);
+        if (r.landmarks && r.landmarks[0]) frames[k] = { lm: r.landmarks[0].map(p=>[p.x,p.y,p.visibility??1]), w: r.worldLandmarks[0].map(p=>[p.x,p.y,p.z]) };
+        if (k%3===0){ draw(); const el=(performance.now()-t0)/1000, eta=el/(k+1)*(n-k-1);
+          $('pbar').style.width=(100*(k+1)/n)+'%'; $('ptxt').textContent=`${pre}${k<n*.35?'Encontrando o jogador':k<n*.7?'Medindo cada golpe':'Quase lá'}… ${Math.round(100*(k+1)/n)}% · cerca de ${Math.max(1,Math.ceil(eta))} s`; }
+      }
+      tsBase += Math.round(v.duration*1000)+5000;
+      if (cancel){ $('ptxt').textContent='Análise interrompida.'; data=null; renderClips(); return; }
+      c.fps = fps; c.frames = frames; c.seen = frames.filter(Boolean).length;
+      if (c.seen < n*0.2) weak.push(ci+1);
+      renderClips();
     }
-    tsBase += Math.round(v.duration*1000)+5000;
-    if (cancel){ $('ptxt').textContent='Análise interrompida.'; data=null; return; }
-    const seen = frames.filter(Boolean).length;
-    if (seen < n*0.2) { fail('A IA não encontrou o jogador na maior parte do vídeo. Enquadre o corpo inteiro e tente de novo.'); }
-    res = QL.analyze(data, { hand: $('hand').value });
-    $('ptxt').textContent = res.strokes.length ? `Pronto! ${res.strokes.length} golpes analisados. Veja o relatório abaixo.` : 'Não encontrei golpes neste vídeo. Veja as dicas de como filmar.';
+    if (weak.length) fail(clips.length>1 ? `A IA quase não encontrou o jogador no vídeo ${weak.join(', ')}. Enquadre o corpo inteiro nos próximos.` : 'A IA não encontrou o jogador na maior parte do vídeo. Enquadre o corpo inteiro e tente de novo.');
+    res = combine();
+    const nv = clips.length>1 ? ` em ${clips.length} vídeos` : '';
+    $('ptxt').textContent = res.strokes.length ? `Pronto! ${res.strokes.length} golpes analisados${nv}. Veja o relatório abaixo.` : 'Não encontrei golpes. Veja as dicas de como filmar.';
     $('stitle').textContent='Análise pronta';
-    hudKey=''; v.currentTime=0; render(); saveHist();
+    await openClip(0); hudKey=''; v.currentTime=0; render(); saveHist();
     $('res').classList.remove('hidden'); $('res').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){ console.error(e); fail('Falha ao analisar: '+(e && e.message || e)); }
-  finally{ busy=false; $('bgo').disabled=false; $('bstop').classList.add('hidden'); }
+  finally{ busy=false; $('bgo').disabled=false; $('bstop').classList.add('hidden'); renderClips(); }
 }
-$('bgo').onclick = startAnalysis;
+$('bgo').onclick = () => startAnalysis(true);
 $('bstop').onclick = () => { cancel = true; };
+v.addEventListener('ended', async () => {
+  if (!res || res.demo || stopAt!=null || cur >= clips.length-1 || busy) return;
+  await openClip(cur+1); v.currentTime=0; v.play().catch(()=>{});
+});
 
 /* ---------- overlay ---------- */
 function sizeCanvas(){ const r=$('stage').getBoundingClientRect(), d=devicePixelRatio||1; cv.width=r.width*d; cv.height=r.height*d; ctx.setTransform(d,0,0,d,0,0); }
@@ -449,7 +515,7 @@ function draw(){
   ctx.lineCap='round';
   for (const [a,b] of BONES){ const on=dom.includes(a)&&dom.includes(b); ctx.strokeStyle=on?'#a3e03b':'rgba(255,255,255,.9)'; ctx.lineWidth=on?5:3; ctx.beginPath(); ctx.moveTo(...P(f.lm[a])); ctx.lineTo(...P(f.lm[b])); ctx.stroke(); }
   ctx.fillStyle='#fff'; for (const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){ const [x,y]=P(f.lm[i]); ctx.beginPath(); ctx.arc(x,y,i===0?6:3.5,0,7); ctx.fill(); }
-  if (res){ const st=res.strokes.find(x=>Math.abs(x.t-v.currentTime)<0.35); if(st){ ctx.font='700 22px "Barlow Condensed",sans-serif'; const txt=`#${st.n} ${st.type}${st.twoHand?' 2 mãos':''} · ${Math.round(st.m.speed)} km/h`; const w=ctx.measureText(txt).width+20; ctx.fillStyle='rgba(8,16,32,.72)'; ctx.fillRect(12,12,w,34); ctx.fillStyle=HEX[st.type]; ctx.fillText(txt,22,37); } }
+  if (res){ const st=res.strokes.find(x=>(x.clip??0)===cur&&Math.abs((x.tl??x.t)-v.currentTime)<0.35); if(st){ ctx.font='700 22px "Barlow Condensed",sans-serif'; const txt=`#${st.n} ${st.type}${st.twoHand?' 2 mãos':''} · ${Math.round(st.m.speed)} km/h`; const w=ctx.measureText(txt).width+20; ctx.fillStyle='rgba(8,16,32,.72)'; ctx.fillRect(12,12,w,34); ctx.fillStyle=HEX[st.type]; ctx.fillText(txt,22,37); } }
 }
 function loop(){ if (stopAt!=null && v.currentTime>=stopAt){ v.pause(); stopAt=null; } draw(); moveHead(); if(!v.paused) requestAnimationFrame(loop); }
 v.addEventListener('play',()=>{ $('bplay').textContent='❚❚ Pausar'; requestAnimationFrame(loop); });
@@ -458,7 +524,7 @@ v.addEventListener('seeked',()=>{ draw(); moveHead(); });
 $('bplay').onclick = () => { stopAt=null; v.paused ? v.play().catch(()=>{}) : v.pause(); };
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ v.playbackRate=+b.dataset.r; document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
 function setRate(r){ v.playbackRate=r; document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed', +x.dataset.r===r)); }
-function playStroke(i){ if(!res||!res.strokes[i]) return; select(i); if(res.demo){ $('detail').scrollIntoView({behavior:'smooth',block:'start'}); return; } const st=res.strokes[i]; v.pause(); v.currentTime=Math.max(0,st.t-1.0); setRate(0.25); stopAt=st.t+0.8; v.play().catch(()=>{}); $('stage').scrollIntoView({behavior:'smooth',block:'center'}); }
+async function playStroke(i){ if(!res||!res.strokes[i]||busy) return; select(i); if(res.demo){ $('detail').scrollIntoView({behavior:'smooth',block:'start'}); return; } const st=res.strokes[i]; v.pause(); if((st.clip??0)!==cur) await openClip(st.clip??0); const tl=st.tl??st.t; v.currentTime=Math.max(0,tl-1.0); setRate(0.25); stopAt=tl+0.8; v.play().catch(()=>{}); $('stage').scrollIntoView({behavior:'smooth',block:'center'}); }
 $('bprev').onclick=()=>playStroke(Math.max(0,sel-1));
 $('bnext').onclick=()=>playStroke(Math.min(res.strokes.length-1,sel+1));
 
@@ -510,7 +576,7 @@ function renderTypes(){
 }
 
 function renderStrip(){
-  $('strip').innerHTML = res.strokes.map((x,i)=>`<button class="chip" data-i="${i}" aria-pressed="false"><small>#${x.n} · ${x.t.toFixed(1)} s</small><b style="display:flex;gap:6px;align-items:center"><i class="dot" style="background:${COL[x.type]}"></i>${x.type}</b><small>${Math.round(x.m.speed)} km/h · nota ${x.score}</small></button>`).join('');
+  $('strip').innerHTML = res.strokes.map((x,i)=>`<button class="chip" data-i="${i}" aria-pressed="false"><small>#${x.n} · ${clips.length>1&&!res.demo?`vídeo ${x.clip+1} · `:''}${(x.tl??x.t).toFixed(1)} s</small><b style="display:flex;gap:6px;align-items:center"><i class="dot" style="background:${COL[x.type]}"></i>${x.type}</b><small>${Math.round(x.m.speed)} km/h · nota ${x.score}</small></button>`).join('');
   $('strip').querySelectorAll('.chip').forEach(c=>c.onclick=()=>playStroke(+c.dataset.i));
 }
 
@@ -520,7 +586,7 @@ function select(i){
   const x=res&&res.strokes[i]; if(!x){ $('detail').innerHTML=''; return; }
   const ref=QL.REF[x.type];
   const rows=Object.keys(QL.MET).filter(k=>x.m[k]!=null).map(k=>{ const s=x.status[k]; return `<div class="mrow"><button class="mbtn" data-m="${k}"><span class="q">?</span>${QL.MET[k].l}</button><span class="num mv">${fmt(k,x.m[k])}</span><span class="pill ${s==='ok'?'ok':s?'bad':''}">${s==='ok'?'Dentro':s==='lo'?'Abaixo':s==='hi'?'Acima':'—'}</span><span class="mref">referência: ${refTxt(k,ref[k])}</span></div>`; }).join('');
-  $('detail').innerHTML = `<div class="row" style="justify-content:space-between"><h3>#${x.n} ${x.type}${x.twoHand?' (2 mãos)':''} · ${x.t.toFixed(2)} s</h3><button class="btn pri" id="bslow" style="color:#0f1a2a">Ver em câmera lenta</button></div>
+  $('detail').innerHTML = `<div class="row" style="justify-content:space-between"><h3>#${x.n} ${x.type}${x.twoHand?' (2 mãos)':''} · ${clips.length>1&&!res.demo?`vídeo ${x.clip+1}, `:''}${(x.tl??x.t).toFixed(2)} s</h3><button class="btn pri" id="bslow" style="color:#0f1a2a">Ver em câmera lenta</button></div>
     <p class="small" style="color:var(--mute);margin:4px 0 10px">Punho a ${Math.round(x.m.speed)} km/h · nota técnica ${x.score}/100</p>
     <p class="small" style="color:var(--mute);margin:0 0 4px">Toque no <b>?</b> para entender cada medida.</p><div class="mlist">${rows}</div>
     ${x.tips.length?`<h3 style="font-size:18px;margin-top:14px">Dicas para este golpe</h3><ul class="tips" style="font-size:15px">${x.tips.slice(0,3).map(t=>`<li>${esc(t.t)}</li>`).join('')}</ul>`:'<p>Golpe dentro de todas as faixas de referência.</p>'}`;
@@ -542,12 +608,13 @@ function drawChart(){
     + tt.map(t=>`<text x="${X(t)}" y="${H-8}" font-size="12" text-anchor="middle" fill="var(--mute)">${t}s</text>`).join('')
     + `<text x="${pl}" y="11" font-size="12" fill="var(--mute)">km/h</text>`
     + `<path d="${d}" fill="none" stroke="var(--clay)" stroke-width="1.6"/>`
+    + (res.demo||clips.length<2?'':clips.slice(1).map((c,i)=>`<line x1="${X(c.off-GAP/2)}" x2="${X(c.off-GAP/2)}" y1="${pt}" y2="${H-pb}" stroke="var(--mute)" stroke-width="1" opacity=".7"/><text x="${X(c.off)+4}" y="${pt+10}" font-size="11" fill="var(--mute)">vídeo ${i+2}</text>`).join(''))
     + `<line id="head" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".6"/>`
     + res.strokes.map((x,i)=>`<g data-i="${i}" style="cursor:pointer"><circle cx="${X(x.t)}" cy="${Y(x.m.speed)}" r="14" fill="transparent"/><circle cx="${X(x.t)}" cy="${Y(x.m.speed)}" r="7" fill="${HEX[x.type]}" stroke="#0f1a2a" stroke-width="1.5"/></g>`).join('');
   chart.querySelectorAll('g[data-i]').forEach(g=>g.onclick=()=>playStroke(+g.dataset.i));
   head=chart.querySelector('#head'); chart._X=X; moveHead();
 }
-function moveHead(){ updateHud(res&&res.demo?Infinity:(v.currentTime||0)); if(head&&res&&res.demo){ head.setAttribute('opacity','0'); return; } if(head&&chart._X){ head.setAttribute('opacity','.6'); const x=chart._X(v.currentTime||0); head.setAttribute('x1',x); head.setAttribute('x2',x); } }
+function moveHead(){ updateHud(res&&res.demo?Infinity:gt()); if(head&&res&&res.demo){ head.setAttribute('opacity','0'); return; } if(head&&chart._X){ head.setAttribute('opacity','.6'); const x=chart._X(gt()); head.setAttribute('x1',x); head.setAttribute('x2',x); } }
 const ro=new ResizeObserver(drawChart); ro.observe(chart);
 
 /* ---------- resumo e histórico ---------- */
@@ -555,16 +622,18 @@ const KEY='quadralab.sessions.v1';
 function loadHist(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } }
 function saveHist(){
   if(!res||!res.strokes.length) { refreshAll(); return; }
-  const S=res.summary, d=new Date();
-  const item={ id:Date.now(), when:d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), name:fileName, n:S.n, max:Math.round(S.max), score:S.score, by:Object.fromEntries(Object.entries(S.by).map(([t,b])=>[t,{n:b.n,avg:Math.round(b.avg),max:Math.round(b.max),score:b.score,cons:b.cons,focus:b.focus&&b.focus.t?b.focus.k:null}])) };
-  try{ const h=loadHist(); h.unshift(item); localStorage.setItem(KEY, JSON.stringify(h.slice(0,40))); }catch(e){}
+  if(res.demo) return;
+  const S=res.summary, date=$('s_date').value||todayISO(), student=$('s_student').value.trim();
+  const item={ id:sid||Date.now(), date, student, when:brDate(date), name:fileName, videos:clips.length, n:S.n, max:Math.round(S.max), score:S.score, by:Object.fromEntries(Object.entries(S.by).map(([t,b])=>[t,{n:b.n,avg:Math.round(b.avg),max:Math.round(b.max),score:b.score,cons:b.cons,focus:b.focus&&b.focus.t?b.focus.k:null}])) };
+  try{ const h=loadHist().filter(x=>x.id!==item.id); h.push(item); h.sort((a,b)=>histDate(b).localeCompare(histDate(a))||b.id-a.id); localStorage.setItem(KEY, JSON.stringify(h.slice(0,200))); }catch(e){}
+  rememberStudent(student); fillEstu(); if(student) $('estu').value=student;
   refreshAll();
 }
 function renderHist(){
-  const h=loadHist();
+  const h=histView();
   if(!h.length){ $('hist').innerHTML='<p class="small" style="margin:0;color:var(--mute)">Suas sessões analisadas aparecem aqui para você acompanhar a evolução (ficam salvas só neste aparelho).</p>'; return; }
   const ul=document.createElement('ul');
-  h.forEach(s=>{ const li=document.createElement('li'); const a=document.createElement('span'); a.textContent=`${s.when} · ${s.name}`; const b=document.createElement('span'); b.className='num';
+  h.forEach(s=>{ const li=document.createElement('li'); const a=document.createElement('span'); a.textContent=`${s.when}${s.student?' · '+s.student:''} · ${s.videos>1?s.videos+' vídeos':s.name}`; const b=document.createElement('span'); b.className='num';
     b.textContent=`${s.n} golpes · máx ${s.max} km/h · nota ${s.score} · `+Object.entries(s.by).map(([t,x])=>`${t} ${x.avg} km/h`).join(' · '); li.append(a,b); ul.append(li); });
   const clr=document.createElement('button'); clr.className='btn'; clr.style.cssText='color:var(--ink);border-color:var(--line);margin-top:12px'; clr.textContent='Limpar histórico';
   clr.onclick=()=>{ if(clr.dataset.c){ try{localStorage.removeItem(KEY);}catch(e){} refreshAll(); } else { clr.dataset.c=1; clr.textContent='Toque de novo para confirmar'; } };
@@ -597,7 +666,7 @@ function renderProf(){
 /* ---------- evolução ---------- */
 const echart=$('echart');
 function drawEvo(){
-  const h=loadHist().slice().reverse(), W=echart.clientWidth, H=echart.clientHeight;
+  const h=histView().slice().reverse(), W=echart.clientWidth, H=echart.clientHeight;
   if(!W) return;
   if(h.length<1){ echart.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="15">Sua evolução aparece aqui depois da primeira sessão.</text>`; return; }
   const pl=W<520?30:40, pr=40, pt=16, pb=28, n=h.length;
@@ -615,7 +684,7 @@ function drawEvo(){
 }
 new ResizeObserver(drawEvo).observe(echart);
 function renderCompare(){
-  const h=loadHist();
+  const h=histView();
   if(h.length<2){ $('ecompare').innerHTML='<h3>Comparação</h3><p class="small" style="color:var(--mute);margin:6px 0 0">Com duas ou mais sessões, o professor compara a primeira com a mais recente.</p>'; return; }
   const a=h[h.length-1], b=h[0], rows=[];
   const dif=(x,y,u)=>{ const d=Math.round(y-x); return `<span class="${d>0?'st-ok':d<0?'st-bad':''}">${d>0?'+':''}${d}${u}</span>`; };
@@ -645,7 +714,7 @@ const DRILLS_S={
 const DKEY='quadralab.drills.v1';
 function loadDone(){ try{ return JSON.parse(localStorage.getItem(DKEY)||'{}'); }catch(e){ return {}; } }
 function renderTreinos(){
-  const h=loadHist().slice(0,3), P=loadProf(), nm=P.name?esc(P.name.split(' ')[0])+', ':'';
+  const h=histView().slice(0,3), P=loadProf(), nm=P.name?esc(P.name.split(' ')[0])+', ':'';
   if(!h.length){ $('tprof').innerHTML=`<p style="margin:0">${nm}grave um treino na aba Espelho. Depois da análise eu monto seus exercícios aqui, com desenhos de como fazer.</p><a class="btn pri" href="#espelho" style="margin-top:12px;color:#0b1a3d">Ir para o Espelho</a>`.replace(/^<p style="margin:0">(.)/,(m,c)=>m.slice(0,-1)+c.toUpperCase());
     const ex=[['Forehand','rot',DRILLS.rot[0]],['Saque','knee',DRILLS_S.knee[0]]];
     $('tlist').innerHTML=`<div class="row" style="justify-content:space-between"><h3>Prévia: é assim que fica</h3><span class="pill" style="padding:3px 10px">exemplo</span></div>`+ex.map(([t,m,d])=>`<div class="drill" style="opacity:.85"><div class="ic">${ART.metric(m)}</div><div><h3>${esc(d[0])}</h3><p>${esc(d[1])}</p><p class="small"><span class="tag">${t}</span><span class="tag">${esc(d[2])}</span> Dica: “${esc(d[3])}”</p></div><span></span></div>`).join('');
@@ -685,7 +754,7 @@ const DIR={lo:'abaixo do ideal',hi:'acima do ideal'};
 function buildReport(){
   const S=res.summary, st=res.strokes, P=loadProf();
   const name=($('rstudent').value||'').trim(), nm=name?esc(name.split(' ')[0]):'';
-  const today=new Date().toLocaleDateString('pt-BR');
+  const today=res.demo?new Date().toLocaleDateString('pt-BR'):brDate($('s_date').value);
   // orientações: pares (tipo, medida) mais frequentes fora da faixa
   const agg={};
   st.forEach(x=>x.tips.forEach(tp=>{ const k=x.type+'|'+tp.k; (agg[k]=agg[k]||{t:x.type,m:tp.k,w:0,n:0,txt:tp.t,dir:x.status[tp.k]}); agg[k].w+=tp.w; agg[k].n++; }));
@@ -700,7 +769,7 @@ function buildReport(){
   const drillFor=o=>((o.t==='Saque'&&DRILLS_S[o.m])||DRILLS[o.m]||[])[0];
   const rows=Object.entries(S.by).map(([t,b])=>`<tr><td><i class="dot" style="background:${HEX[t]}"></i>${t}</td><td class="num">${b.n}</td><td class="num">${Math.round(b.avg)} km/h</td><td class="num">${Math.round(b.max)} km/h</td><td class="num">${b.score}</td><td class="num">${b.cons!=null?b.cons+'%':'–'}</td></tr>`).join('');
   $('rdoc').innerHTML=`
-  <header class="dh"><div><h1>Relatório de treino${name?` · ${esc(name)}`:''}</h1><p>${today}${fileName&&!res.demo?` · vídeo ${esc(fileName)}`:''}${res.demo?' · exemplo ilustrativo':''}</p></div><i class="plogo">${ART.logo()}</i></header>
+  <header class="dh"><div><h1>Relatório de treino${name?` · ${esc(name)}`:''}</h1><p>${today}${fileName&&!res.demo?(clips.length>1?` · ${clips.length} vídeos do treino`:` · vídeo ${esc(fileName)}`):''}${res.demo?' · exemplo ilustrativo':''}</p></div><i class="plogo">${ART.logo()}</i></header>
   <section><div class="kp"><div><b>${S.n}</b><span>golpes analisados</span></div><div><b>${S.score}</b><span>nota técnica média</span></div><div><b>${Math.round(S.max)}</b><span>km/h no punho (máx.)</span></div><div><b>${Object.keys(S.by).length}</b><span>tipos de golpe</span></div></div></section>
   <section><h2>Palavra do professor</h2><p class="say">${say}</p></section>
   <section><h2>O que já está bom</h2>${good.length?`<ul class="good">${good.map(([k,p])=>`<li><b>${esc(QL.MET[k].l)}</b> dentro da faixa em ${Math.round(p*100)}% dos golpes.</li>`).join('')}</ul>`:'<p>Ainda sem um ponto regular dentro da faixa: foque na orientação 1 antes das outras.</p>'}
@@ -716,13 +785,13 @@ function buildReport(){
   <section><h2>Meta para a próxima gravação</h2><p>${ori[0]?`Levar <b>${esc(QL.MET[ori[0].m].l.toLowerCase())}</b> do ${ori[0].t.toLowerCase()} para dentro da faixa em pelo menos ${Math.min(100,Math.round(100*(1-ori[0].n/nType(ori[0].t))+30))}% dos golpes`:'Manter a nota técnica'} e manter a nota média acima de ${Math.max(50,S.score)}.${P.goal?` Objetivo do aluno: ${esc(P.goal.toLowerCase())}.`:''}</p></section>
   <footer class="foot2"><i class="plogo">${ART.logo()}</i><span>Quadra Lab · análise de golpes com IA · rangellage.github.io/quadra-lab</span></footer>`;
 }
-function openReport(){ if(!res||!res.strokes.length) return; const P=loadProf(); if(!$('rstudent').value) $('rstudent').value=P.name||''; buildReport(); $('rmsg').textContent=''; $('rep').classList.remove('hidden'); $('rep').scrollTop=0; }
+function openReport(){ if(!res||!res.strokes.length) return; const P=loadProf(); $('rstudent').value=$('s_student').value.trim()||$('rstudent').value||P.name||''; buildReport(); $('rmsg').textContent=''; $('rep').classList.remove('hidden'); $('rep').scrollTop=0; }
 $('brep1').onclick=openReport; $('brep2').onclick=openReport;
 $('rclose').onclick=()=>$('rep').classList.add('hidden');
-$('rstudent').oninput=()=>buildReport();
+$('rstudent').oninput=()=>{ buildReport(); if(!res.demo){ $('s_student').value=$('rstudent').value; metaChanged(); } };
 let pdfLib=null;
 function loadPdfLib(){ return pdfLib||(pdfLib=new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload=()=>ok(window.html2pdf); sc.onerror=()=>{ pdfLib=null; no(new Error('sem internet')); }; document.head.append(sc); })); }
-function pdfName(){ const n=($('rstudent').value||'aluno').trim().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').toLowerCase()||'aluno'; const d=new Date(); return `relatorio-${n}-${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}.pdf`; }
+function pdfName(){ const n=($('rstudent').value||'aluno').trim().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').toLowerCase()||'aluno'; const dt=(res&&!res.demo&&$('s_date').value)||todayISO(), [y,mo,da]=dt.split('-'); return `relatorio-${n}-${da}-${mo}-${y}.pdf`; }
 function svgToImg(svg){ return new Promise(ok=>{ const xml=new XMLSerializer().serializeToString(svg); const vb=(svg.getAttribute('viewBox')||'0 0 300 150').split(/\s+/).map(Number); const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'), k=3; c.width=vb[2]*k; c.height=vb[3]*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height); const out=new Image(); out.src=c.toDataURL('image/png'); out.style.cssText='width:100%;height:auto;display:block;border-radius:8px'; out.onload=()=>ok(out); }; im.onerror=()=>ok(null); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml.includes('xmlns=')?xml:xml.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')); }); }
 async function makePdf(){
   $('rmsg').textContent='Gerando o PDF…'; $('rpdf').disabled=$('rshare').disabled=true;
@@ -803,6 +872,7 @@ function showDemo(){
     ['Saque',30.2,{speed:78,rot:110,elbow:165,knee:132,contactH:2.2,ext:.95,prep:.48}]];
   const strokes=E.map(([type,t,m,two],i)=>Object.assign({i:Math.round(t*fps),t,tb:t-(m.prep||.4),type,twoHand:!!two,side:0,m,n:i+1},QL.grade(type,m)));
   const speed=Array.from({length:dur*fps},(_,k)=>{ const t=k/fps; let s=5+2.5*Math.sin(k*.09)+1.5*Math.sin(k*.031+1); for(const x of strokes) s+=x.m.speed*Math.exp(-((t-x.t)**2)/(2*.12**2)); return Math.max(0,s); });
+  clips.forEach(c=>URL.revokeObjectURL(c.url)); clips=[]; cur=-1; v.pause(); v.removeAttribute('src'); v.classList.add('hidden'); renderClips();
   res={hand:'R',fps,speed,strokes,summary:QL.summarize(strokes,dur,1),demo:true}; data=null;
   $('demo').innerHTML=ART.demoStage(); $('demo').classList.remove('hidden'); $('empty').classList.add('hidden'); $('stage').classList.remove('isempty'); $('pctl').classList.add('hidden');
   $('demobar').classList.remove('hidden'); $('res').classList.remove('hidden');
@@ -822,7 +892,26 @@ function route(){
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);
-function refreshAll(){ renderHist(); renderProf(); renderCompare(); drawEvo(); renderTreinos(); }
+/* ---------- alunos e data da aula ---------- */
+const SKEY='quadralab.students.v1';
+const pad2=x=>String(x).padStart(2,'0');
+function todayISO(){ const d=new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+function brDate(iso){ return iso&&/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('/') : new Date().toLocaleDateString('pt-BR'); }
+function histDate(x){ return x.date || (x.when||'').split(' ')[0].split('/').reverse().join('-'); }
+function loadStudents(){ try{ return JSON.parse(localStorage.getItem(SKEY)||'[]'); }catch(e){ return []; } }
+function fillStudents(){ $('students').innerHTML=loadStudents().map(n=>`<option value="${esc(n)}"></option>`).join(''); }
+function rememberStudent(n){ n=(n||'').trim(); if(!n) return; const l=loadStudents().filter(x=>x.toLowerCase()!==n.toLowerCase()); l.unshift(n); try{ localStorage.setItem(SKEY,JSON.stringify(l.slice(0,60))); }catch(e){} fillStudents(); }
+function histView(){ const f=$('estu').value, h=loadHist(); return f ? h.filter(x=>(x.student||'')===f) : h; }
+function fillEstu(){ const names=[...new Set(loadHist().map(x=>x.student).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')), cur0=$('estu').value;
+  $('estu').innerHTML=`<option value="">Todos os alunos</option>`+names.map(n=>`<option>${esc(n)}</option>`).join('');
+  $('estu').value=names.includes(cur0)?cur0:''; $('efilt').classList.toggle('hidden',!names.length);
+  const f=$('estu').value; $('etitle').textContent=f?`Evolução · ${f}`:'Sua evolução'; }
+$('estu').onchange=()=>{ fillEstu(); renderHist(); renderCompare(); drawEvo(); renderTreinos(); };
+function metaChanged(){ if(!res||res.demo||!sid) return; const h=loadHist(); if(!h.some(x=>x.id===sid)) return; saveHist(); }
+$('s_student').onchange=()=>{ rememberStudent($('s_student').value); metaChanged(); };
+$('s_date').onchange=()=>{ if(!$('s_date').value) $('s_date').value=todayISO(); metaChanged(); };
+$('s_date').value=todayISO(); fillStudents(); fillEstu();
+function refreshAll(){ fillEstu(); renderHist(); renderProf(); renderCompare(); drawEvo(); renderTreinos(); }
 fillProf(); refreshAll(); route();
 }
 </script>
