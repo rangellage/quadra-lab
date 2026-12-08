@@ -186,6 +186,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .doc table{width:100%;border-collapse:collapse;font-size:14px}.doc th,.doc td{padding:6px;border-bottom:1px solid #e3e8f2;text-align:left}.doc th{color:#53627f;font-weight:600}
 .doc .good li{margin:3px 0}
 .doc .foot2{display:flex;align-items:center;gap:10px;padding:14px 26px;font-size:12px;color:#53627f}.doc .foot2 .plogo{width:80px;background:#0a1f4f;border-radius:6px;padding:5px}
+.doc.pdfmode{width:100%;max-width:none;margin:0;border-radius:0;box-shadow:none}
+.doc.pdfmode .kp{grid-template-columns:repeat(4,minmax(0,1fr))}.doc.pdfmode section,.doc.pdfmode .dh{padding:18px 26px}
 @media print{body>*:not(#rep){display:none!important}.rep{position:static;overflow:visible;background:#fff;padding:0}.noprint{display:none!important}.doc{box-shadow:none;margin:0;max-width:none;border-radius:0}.doc .dh,.doc .kp div,.doc .num1{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:0;background:#fff}@page{margin:12mm}}
 .btnd{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
@@ -341,7 +343,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <div class="repbar noprint">
     <button class="btnd" id="rclose">← Voltar</button>
     <label class="rname">Aluno <input id="rstudent" placeholder="Nome do aluno" autocomplete="off"></label>
-    <div class="row" style="margin-left:auto"><button class="btn pri" id="rpdf" style="color:#0b1a3d">Salvar PDF / imprimir</button><button class="btnd" id="rshare">Enviar</button></div>
+    <div class="row" style="margin-left:auto"><button class="btn pri" id="rpdf" style="color:#0b1a3d">Salvar PDF</button><button class="btnd" id="rshare">Enviar PDF</button></div>
     <span class="small" id="rmsg" style="flex-basis:100%;color:var(--mute)"></span>
   </div>
   <article class="doc" id="rdoc"></article>
@@ -701,16 +703,16 @@ function buildReport(){
   <header class="dh"><div><h1>Relatório de treino${name?` · ${esc(name)}`:''}</h1><p>${today}${fileName&&!res.demo?` · vídeo ${esc(fileName)}`:''}${res.demo?' · exemplo ilustrativo':''}</p></div><i class="plogo">${ART.logo()}</i></header>
   <section><div class="kp"><div><b>${S.n}</b><span>golpes analisados</span></div><div><b>${S.score}</b><span>nota técnica média</span></div><div><b>${Math.round(S.max)}</b><span>km/h no punho (máx.)</span></div><div><b>${Object.keys(S.by).length}</b><span>tipos de golpe</span></div></div></section>
   <section><h2>Palavra do professor</h2><p class="say">${say}</p></section>
-  <section><h2>Orientações para o próximo treino</h2>${ori.length?ori.map((o,i)=>{ const d=drillFor(o), e=EXPL[o.m]||['','']; return `<div class="ori"><div>${ART.metric(o.m)}</div><div>
+  <section><h2>O que já está bom</h2>${good.length?`<ul class="good">${good.map(([k,p])=>`<li><b>${esc(QL.MET[k].l)}</b> dentro da faixa em ${Math.round(p*100)}% dos golpes.</li>`).join('')}</ul>`:'<p>Ainda sem um ponto regular dentro da faixa: foque na orientação 1 antes das outras.</p>'}
+    <p><b>Melhor golpe:</b> #${best.n} ${best.type}, nota ${best.score}, ${Math.round(best.m.speed)} km/h.${worst?` <b>Golpe a melhorar:</b> #${worst.n} ${worst.type}, nota ${worst.score}.`:''}</p></section>
+  <section><h2>Números por golpe</h2><table><thead><tr><th>Golpe</th><th class="num">Qtd.</th><th class="num">Média</th><th class="num">Máx.</th><th class="num">Nota</th><th class="num">Consistência</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="lab" style="margin-top:8px">Velocidade do punho medida por IA em vídeo 2D: é uma estimativa, use para comparar treinos entre si.</p></section>
+  <section class="pb"><h2>Orientações para o próximo treino</h2>${ori.length?ori.map((o,i)=>{ const d=drillFor(o), e=EXPL[o.m]||['','']; return `<div class="ori"><div>${ART.metric(o.m)}</div><div>
     <h3><span class="num1">${i+1}</span>${esc(QL.MET[o.m].l)} no ${o.t.toLowerCase()}</h3>
     <p class="lab">O que vi: ${DIR[o.dir]||'fora da faixa'} em ${o.n} de ${nType(o.t)} ${o.t.toLowerCase()}${nType(o.t)>1?'s':''}</p>
     <p><b>O que fazer:</b> ${esc(o.txt)}</p>
     <p><b>Por que importa:</b> ${esc(e[0])}</p>
     ${d?`<p><b>Exercício:</b> ${esc(d[0])} (${esc(d[2])}). ${esc(d[1])} <i>Frase-chave: “${esc(d[3])}”.</i></p>`:''}</div></div>`; }).join(''):'<p>Todos os golpes ficaram dentro das faixas de referência. Mantenha o volume de treino e aumente a intensidade aos poucos.</p>'}</section>
-  <section><h2>O que já está bom</h2>${good.length?`<ul class="good">${good.map(([k,p])=>`<li><b>${esc(QL.MET[k].l)}</b> dentro da faixa em ${Math.round(p*100)}% dos golpes.</li>`).join('')}</ul>`:'<p>Ainda sem um ponto regular dentro da faixa: foque na orientação 1 antes das outras.</p>'}
-    <p><b>Melhor golpe:</b> #${best.n} ${best.type}, nota ${best.score}, ${Math.round(best.m.speed)} km/h.${worst?` <b>Golpe a melhorar:</b> #${worst.n} ${worst.type}, nota ${worst.score}.`:''}</p></section>
-  <section><h2>Números por golpe</h2><table><thead><tr><th>Golpe</th><th class="num">Qtd.</th><th class="num">Média</th><th class="num">Máx.</th><th class="num">Nota</th><th class="num">Consistência</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="lab" style="margin-top:8px">Velocidade do punho medida por IA em vídeo 2D: é uma estimativa, use para comparar treinos entre si.</p></section>
   <section><h2>Meta para a próxima gravação</h2><p>${ori[0]?`Levar <b>${esc(QL.MET[ori[0].m].l.toLowerCase())}</b> do ${ori[0].t.toLowerCase()} para dentro da faixa em pelo menos ${Math.min(100,Math.round(100*(1-ori[0].n/nType(ori[0].t))+30))}% dos golpes`:'Manter a nota técnica'} e manter a nota média acima de ${Math.max(50,S.score)}.${P.goal?` Objetivo do aluno: ${esc(P.goal.toLowerCase())}.`:''}</p></section>
   <footer class="foot2"><i class="plogo">${ART.logo()}</i><span>Quadra Lab · análise de golpes com IA · rangellage.github.io/quadra-lab</span></footer>`;
 }
@@ -718,10 +720,37 @@ function openReport(){ if(!res||!res.strokes.length) return; const P=loadProf();
 $('brep1').onclick=openReport; $('brep2').onclick=openReport;
 $('rclose').onclick=()=>$('rep').classList.add('hidden');
 $('rstudent').oninput=()=>buildReport();
-$('rpdf').onclick=()=>{ try{ window.print(); $('rmsg').textContent='Na janela de impressão, escolha "Salvar como PDF" para guardar ou enviar o arquivo.'; }catch(e){ $('rmsg').textContent='Use o menu do navegador › Imprimir › Salvar como PDF.'; } };
-function reportText(){ const d=$('rdoc'); return [...d.querySelectorAll('h1,h2,h3,p,li,tr')].map(e=>e.tagName==='H2'?'\n*'+e.textContent.trim()+'*':e.tagName==='TR'?e.textContent.replace(/\s+/g,' ').trim():e.textContent.trim()).filter(Boolean).join('\n'); }
-$('rshare').onclick=async()=>{ const text=reportText(); try{ if(navigator.share){ await navigator.share({title:'Relatório de treino',text}); $('rmsg').textContent='Enviado.'; return; } }catch(e){ if(e&&e.name==='AbortError') return; }
-  try{ await navigator.clipboard.writeText(text); $('rmsg').textContent='Texto do relatório copiado: cole no WhatsApp. Para mandar com desenhos, use "Salvar PDF".'; }catch(e){ $('rmsg').textContent='Não foi possível copiar. Use "Salvar PDF".'; } };
+let pdfLib=null;
+function loadPdfLib(){ return pdfLib||(pdfLib=new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload=()=>ok(window.html2pdf); sc.onerror=()=>{ pdfLib=null; no(new Error('sem internet')); }; document.head.append(sc); })); }
+function pdfName(){ const n=($('rstudent').value||'aluno').trim().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').toLowerCase()||'aluno'; const d=new Date(); return `relatorio-${n}-${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}.pdf`; }
+function svgToImg(svg){ return new Promise(ok=>{ const xml=new XMLSerializer().serializeToString(svg); const vb=(svg.getAttribute('viewBox')||'0 0 300 150').split(/\s+/).map(Number); const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'), k=3; c.width=vb[2]*k; c.height=vb[3]*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height); const out=new Image(); out.src=c.toDataURL('image/png'); out.style.cssText='width:100%;height:auto;display:block;border-radius:8px'; out.onload=()=>ok(out); }; im.onerror=()=>ok(null); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml.includes('xmlns=')?xml:xml.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')); }); }
+async function makePdf(){
+  $('rmsg').textContent='Gerando o PDF…'; $('rpdf').disabled=$('rshare').disabled=true;
+  const host=document.createElement('div');
+  try{
+    const lib=await loadPdfLib();
+    host.style.cssText='position:absolute;left:0;top:0;width:800px;z-index:-1;background:#fff';
+    const src=$('rdoc'), kids=[...src.children], cut=kids.findIndex(e=>e.classList.contains('pb'));
+    const mk=list=>{ const d=document.createElement('article'); d.className='doc pdfmode'; list.forEach(e=>d.append(e.cloneNode(true))); host.append(d); return d; };
+    const pages=cut>0?[mk(kids.slice(0,cut)),mk(kids.slice(cut))]:[mk(kids)];
+    if(cut>0){ const h=pages[0].querySelector('.dh').cloneNode(true); h.querySelector('p').textContent='Orientações e exercícios'; pages[1].prepend(h); }
+    document.body.append(host);
+    for(const sv of [...host.querySelectorAll('svg')]){ const im=await svgToImg(sv); if(im) sv.replaceWith(im); }
+    await document.fonts.ready;
+    const opt={margin:[8,8,10,8],filename:pdfName(),image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:800},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css'],avoid:['.ori']}};
+    let w=lib().set(opt).from(pages[0]).toPdf();
+    for(const pg of pages.slice(1)) w=w.get('pdf').then(pdf=>pdf.addPage()).from(pg).toContainer().toCanvas().toPdf();
+    const blob=await w.outputPdf('blob');
+    return new File([blob],pdfName(),{type:'application/pdf'});
+  } finally { host.remove(); $('rpdf').disabled=$('rshare').disabled=false; }
+}
+function download(file){ const u=URL.createObjectURL(file), a=document.createElement('a'); a.href=u; a.download=file.name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+$('rpdf').onclick=async()=>{ try{ const f=await makePdf(); download(f); $('rmsg').textContent=`PDF salvo: ${f.name} (fica nos Downloads / Arquivos do celular).`; }catch(e){ console.error(e); $('rmsg').textContent='Não consegui gerar o PDF ('+(e.message||e)+'). Verifique a internet e tente de novo.'; } };
+$('rshare').onclick=async()=>{ try{ const f=await makePdf();
+    if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:'Relatório de treino'}); $('rmsg').textContent='PDF enviado.'; }catch(e){ if(e.name!=='AbortError') throw e; $('rmsg').textContent=''; } }
+    else { download(f); $('rmsg').textContent='Este navegador não envia arquivos direto: o PDF foi salvo, é só anexar no WhatsApp.'; }
+  }catch(e){ console.error(e); $('rmsg').textContent='Não consegui gerar o PDF ('+(e.message||e)+').'; } };
+
 
 /* ---------- explicações das medidas ---------- */
 const EXPL={
