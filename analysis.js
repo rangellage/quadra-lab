@@ -102,6 +102,20 @@
     return 'acima da cabeça';
   }
 
+  function grade(type, m) {
+    const ref = REF[type], parts = [], tips = [], status = {};
+    for (const k in ref) {
+      const v = m[k]; if (v == null || !isFinite(v)) continue;
+      const [lo, hi] = ref[k], tol = MET[k].tol;
+      const d = v < lo ? lo - v : v > hi ? v - hi : 0;
+      const sc = Math.max(0, 1 - d / tol); parts.push(sc);
+      status[k] = d === 0 ? 'ok' : v < lo ? 'lo' : 'hi';
+      if (d > 0) { const t = tipFor(type, k, status[k]); if (t) tips.push({ k, t, w: 1 - sc }); }
+    }
+    tips.sort((a, b) => b.w - a.w);
+    return { status, tips, score: Math.round(100 * mean(parts)) };
+  }
+
   function analyze(data, opts) {
     opts = opts || {};
     const fps = data.fps, dt = 1 / fps;
@@ -154,18 +168,7 @@
         lean: deg(Math.acos(Math.min(1, Math.abs(torso[1]) / (len(torso) || 1)))),
         prep: (c - b) / fps
       };
-      // nota e dicas
-      const ref = REF[type], parts = [], tips = [], status = {};
-      for (const k in ref) {
-        const v = m[k]; if (v == null || !isFinite(v)) continue;
-        const [lo, hi] = ref[k], tol = MET[k].tol;
-        const d = v < lo ? lo - v : v > hi ? v - hi : 0;
-        const sc = Math.max(0, 1 - d / tol); parts.push(sc);
-        status[k] = d === 0 ? 'ok' : v < lo ? 'lo' : 'hi';
-        if (d > 0) { const t = tipFor(type, k, status[k]); if (t) tips.push({ k, t, w: 1 - sc }); }
-      }
-      tips.sort((a, b2) => b2.w - a.w);
-      const score = Math.round(100 * mean(parts));
+      const { status, tips, score } = grade(type, m);
       strokes.push({ i: c, t: c / fps, tb: b / fps, type, twoHand, side, m, status, tips, score });
     }
     strokes.forEach((x, n) => x.n = n + 1);
@@ -197,5 +200,5 @@
     };
   }
 
-  g.QL = { analyze, MET, REF, heightLabel, I };
+  g.QL = { analyze, grade, summarize, MET, REF, heightLabel, I };
 })(typeof window !== 'undefined' ? window : globalThis);

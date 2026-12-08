@@ -4,25 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quadra Lab</title>
-<meta name="claude:search" content="Protótipo de app de análise de golpes de tênis com IA: o jogador grava ou escolhe um vídeo do treino e a IA de pose detecta cada golpe, classifica forehand, backhand, saque e voleio e mede velocidade do punho, rotação, joelhos, cotovelo e altura do contato. Mostra relatório do treinador, melhor e pior golpe, gráfico de velocidade e replay em câmera lenta com esqueleto. Visual de quadra rápida azul, parecido com apps de análise de tênis.">
+<meta name="description" content="Quadra Lab: grave seu treino de tênis e a IA analisa cada golpe como um professor, com relatório, evolução e plano de exercícios.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,700;1,800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: técnico e direto, como um boletim de treino de tênis.
-   IDEA: a própria quadra rápida — piso azul com fundo verde, linhas brancas, bola amarela marcando os golpes.
+   IDEA: quadra rápida no estilo da marca do professor — azul-marinho, verde-limão, itálico forte, linhas brancas, bola amarela marcando os golpes.
    PICTURE: o vídeo do jogador com esqueleto da IA, emoldurado como a quadra; a linha do tempo de velocidade com as bolas.
    COLOUR and TYPE: azul de quadra dura #2c5aa0 dominante, verde do entorno, branco das linhas, amarelo-bola de destaque; Barlow Condensed + Barlow.
    LAYOUT: faixa azul da quadra no topo com o player, controles logo abaixo, depois relatório, golpes e histórico. */
-:root{color-scheme:light dark;--bg:light-dark(#eef3f8,#0b1220);--ink:light-dark(#0f1a2a,#e9f0f8);--mute:light-dark(#55657b,#9fb0c6);--card:light-dark(#fff,#141e30);--line:light-dark(#dbe3ee,#26344b);--clay:light-dark(#2c5aa0,#21467f);--clay2:light-dark(#22487f,#173563);--surround:#2f7a55;--ball:#d9f53a;--fh:#d9f53a;--bh:#ff7a59;--sv:#5cc8ff;--vo:#b394ff;--ok:light-dark(#1d7a4a,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#eef2f9,#06102a);--ink:light-dark(#0b1a3d,#e8eefb);--mute:light-dark(#53627f,#9eadc9);--card:light-dark(#fff,#0f1d42);--line:light-dark(#d9e1ef,#22325c);--clay:light-dark(#0f2a66,#0f2a66);--clay2:light-dark(#0a1f4f,#0a1f4f);--surround:#2f7a3c;--ball:#a3e03b;--fh:#a3e03b;--bh:#ff7a59;--sv:#5cc8ff;--vo:#b394ff;--ok:light-dark(#2a7a1f,#a3e03b);--bad:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;}
+h1,h2{font-family:Barlow,sans-serif;font-style:italic;font-weight:800;letter-spacing:-.01em}
+h1,h2,h3{line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:clamp(26px,4vw,34px)}h3{font-size:21px}
 button,select,input{font:inherit}
 .band{padding:clamp(20px,3.5vw,48px) max(4vw,14px)}
 .wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--clay);color:#fff;position:relative;overflow:hidden}
+.top{background:linear-gradient(160deg,#0f2a66 0%,#0a1f4f 70%,#0b2a3a 100%);color:#fff;position:relative;overflow:hidden}
 .top::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 120px,rgba(255,255,255,.04) 120px 121px),radial-gradient(120% 80% at 80% 0,rgba(255,255,255,.12),transparent 60%);pointer-events:none}
 .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;position:relative}
 .brand h1{font-size:clamp(34px,5vw,48px)}
@@ -97,7 +99,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .nav a[aria-current=page]{color:var(--clay)}
 .nav a[aria-current=page] svg circle.b{fill:var(--ball)}
 .nav a:focus-visible{outline:3px solid var(--clay);outline-offset:-3px}
-.phead{background:var(--clay);color:#fff}
+.phead{background:linear-gradient(160deg,#0f2a66,#0a1f4f);color:#fff}.phead h2,.top h1{color:#fff}.phead h2::after,.brand h1::after{content:"";display:block;width:48px;height:4px;background:var(--ball);border-radius:2px;margin-top:10px}
 .phead h2{font-size:clamp(30px,5vw,44px)}
 .phead p{margin:.4em 0 0;opacity:.9;max-width:60ch}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -114,33 +116,62 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .drill p{margin:.25em 0}
 .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--ink);margin-right:6px}
 .prof{border-left:4px solid var(--clay);padding-left:14px;font-size:17px}
+.btn.big{min-height:52px;padding:12px 22px;font-size:17px}
+.link{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;font-weight:600;padding:0 4px}
+.steps{margin:0;padding-left:22px}.steps li{margin:4px 0}
+.adj{margin-top:12px;border-top:1px solid rgba(255,255,255,.25);padding-top:8px}.adj summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:600}
+.howimg svg{width:100%;height:auto;display:block;border-radius:10px}
+.stage.isempty{aspect-ratio:auto}.stage.isempty .empty{position:relative;inset:auto;padding:22px 16px}
+.demo{position:absolute;inset:0}.demo svg{width:100%;height:100%;display:block}
+.demobar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ball);color:#0f1a2a;border-radius:8px;padding:10px 14px;margin-bottom:16px}
+.demobar .btn{border-color:#0f1a2a;color:#0f1a2a;background:transparent}
+.onb,.modal{position:fixed;inset:0;z-index:50;background:rgba(8,16,32,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.onbbox,.mbox{background:var(--card);color:var(--ink);border-radius:16px;width:min(460px,100%);max-height:92vh;overflow:auto;padding:18px;position:relative;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.onbtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.onbtrack::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;text-align:center;padding:0 4px}
+.slide h2{margin:14px 0 6px}.slide p{margin:0 auto;max-width:34ch;color:var(--mute)}
+.sart svg{width:100%;height:auto;display:block}
+.dots{display:flex;gap:8px;justify-content:center;margin:14px 0}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--clay);width:24px;border-radius:9px}
+.mclose{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.mbox h2{font-size:28px;margin:4px 40px 10px 0}.mbox svg{width:100%;height:auto;display:block;border-radius:10px;margin:8px 0}
+.mbtn{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:inline-flex;gap:8px;align-items:center;min-height:36px}
+.mbtn .q{flex:none;width:22px;height:22px;border-radius:50%;background:var(--clay);color:#fff;font-size:13px;display:inline-grid;place-items:center;font-weight:700}
+.drill{grid-template-columns:72px minmax(0,1fr) 36px!important}
+.drill .ic svg{width:72px;height:auto;display:block;border-radius:8px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border:0}.mv{font-weight:700;font-size:17px}
+.mref{grid-column:1/-1;font-size:13px;color:var(--mute);padding-left:30px}
+.pill{font-size:13px;font-weight:700;text-align:center;border-radius:999px;padding:3px 0;background:var(--line)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.pill.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
 .btnd{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <main class="view" id="v-espelho">
 <section class="band top"><div class="wrap">
   <div class="brand">
-    <svg class="ballic" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#d9f53a"/><path d="M5 9c6 3 9 9 7 17M29 25c-6-3-9-9-7-17" stroke="#fff" stroke-width="2.2" fill="none"/></svg>
+    <svg class="ballic" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#a3e03b"/><path d="M5 9c6 3 9 9 7 17M29 25c-6-3-9-9-7-17" stroke="#fff" stroke-width="2.2" fill="none"/></svg>
     <h1>Quadra Lab</h1>
     <p>Grave seu treino, a IA encontra cada golpe e mede o seu movimento.</p>
   </div>
   <div class="grid">
     <div>
-      <div class="stage" id="stage">
+      <div class="stage isempty" id="stage">
         <video id="vid" playsinline muted preload="auto" class="hidden"></video>
         <canvas id="cv"></canvas>
+        <div class="demo hidden" id="demo"></div>
         <div class="empty" id="empty">
-          <svg viewBox="0 0 300 170" aria-hidden="true"><rect x="8" y="8" width="284" height="154" fill="#2c5aa0" stroke="#fff" stroke-width="3"/><path d="M8 30h284M8 140h284M150 8v154M70 30v110M230 30v110M70 85h160" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/><circle cx="208" cy="60" r="9" fill="#d9f53a"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="110" cy="58" r="6" fill="#fff"/><path d="M110 64v26M110 72l14-8 10-10M110 72l-10 12M110 90l-8 18M110 90l9 17"/></g></svg>
-          <p>Grave ou escolha um vídeo do treino. O corpo todo precisa aparecer no quadro.</p>
+          <svg viewBox="0 0 300 170" aria-hidden="true"><rect x="8" y="8" width="284" height="154" fill="#1d3f8f" stroke="#fff" stroke-width="3"/><path d="M8 30h284M8 140h284M150 8v154M70 30v110M230 30v110M70 85h160" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/><circle cx="208" cy="60" r="9" fill="#a3e03b"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="110" cy="58" r="6" fill="#fff"/><path d="M110 64v26M110 72l14-8 10-10M110 72l-10 12M110 90l-8 18M110 90l9 17"/></g></svg>
+          <p style="font-size:18px;font-weight:600">Grave um treino e receba a análise do professor.</p>
           <div class="row" style="justify-content:center">
-            <label class="btn pri" for="fcam">Gravar vídeo</label>
-            <label class="btn" for="fgal">Escolher vídeo</label>
+            <label class="btn pri big" for="fcam">● Gravar treino</label>
+            <label class="btn" for="fgal">Escolher da galeria</label>
           </div>
+          <button class="link" id="bdemo">Ver um exemplo antes →</button>
         </div>
       </div>
       <input id="fcam" type="file" accept="video/*" capture="environment" class="hidden">
       <input id="fgal" type="file" accept="video/*" class="hidden">
-      <div class="row" id="pctl" style="margin-top:10px">
+      <div class="row hidden" id="pctl" style="margin-top:10px">
         <button class="btn" id="bplay" disabled>▶ Tocar</button>
         <div class="seg" role="group" aria-label="Velocidade">
           <button data-r="1" aria-pressed="true">1×</button><button data-r="0.5" aria-pressed="false">½×</button><button data-r="0.25" aria-pressed="false">¼×</button>
@@ -151,38 +182,44 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       </div>
     </div>
     <div class="side">
-      <div class="panel">
-        <h3>Sessão</h3>
-        <div class="row">
-          <label class="f">Mão do jogador<select id="hand"><option value="auto">Detectar</option><option value="R">Destro</option><option value="L">Canhoto</option></select></label>
-          <label class="f">Precisão<select id="fps"><option value="15">Rápida (15 q/s)</option><option value="30" selected>Padrão (30 q/s)</option><option value="60">Máxima (60 q/s)</option></select></label>
-        </div>
-        <div class="row" style="margin-top:12px">
-          <button class="btn pri" id="bgo" disabled>Analisar golpes</button>
-          <button class="btn hidden" id="bstop">Parar</button>
-        </div>
-        <div id="prog" class="hidden" style="margin-top:12px"><div class="bar"><i id="pbar"></i></div><p class="small" id="ptxt" style="margin:6px 0 0"></p></div>
+      <div class="panel" id="spanel">
+        <h3 id="stitle">Como funciona</h3>
+        <ol class="steps" id="steps">
+          <li><b>Grave</b> 30 s a 2 min de bate-bola, com o corpo inteiro no quadro.</li>
+          <li><b>Espere</b> a IA assistir o vídeo: a análise começa sozinha.</li>
+          <li><b>Veja</b> o relatório do professor e cada golpe em câmera lenta.</li>
+        </ol>
+        <div id="prog" class="hidden" style="margin-top:6px"><div class="bar"><i id="pbar"></i></div><p class="small" id="ptxt" style="margin:6px 0 0"></p><button class="btn" id="bstop" style="margin-top:10px">Cancelar</button></div>
         <p class="small" id="fname" style="margin:10px 0 0"></p>
         <div id="err" class="err hidden" style="margin-top:10px"></div>
+        <details class="adj"><summary>Ajustes</summary>
+          <div class="row" style="margin-top:8px">
+            <label class="f">Mão do jogador<select id="hand"><option value="auto">Detectar sozinho</option><option value="R">Destro</option><option value="L">Canhoto</option></select></label>
+            <label class="f">Precisão<select id="fps"><option value="15">Rápida</option><option value="30" selected>Normal</option><option value="60">Máxima (mais lenta)</option></select></label>
+          </div>
+          <button class="btn" id="bgo" disabled style="margin-top:10px">Analisar de novo</button>
+        </details>
       </div>
       <div class="panel">
         <h3>Como filmar</h3>
-        <ul class="tips">
-          <li>Celular no tripé, atrás da linha de fundo ou na lateral da quadra, a 1–1,5 m do chão.</li>
-          <li>Corpo inteiro no quadro do início ao fim do golpe.</li>
-          <li>Se puder, grave em 60 q/s e com boa luz: o golpe fica menos borrado.</li>
-          <li>Comece com 30 s a 2 min de bate-bola.</li>
+        <div class="howimg" id="howside"></div>
+        <ul class="tips" style="margin-top:8px">
+          <li>Celular no tripé, a 1–1,5 m do chão.</li>
+          <li>Atrás da linha de fundo ou na lateral.</li>
+          <li>Boa luz e, se der, 60 quadros por segundo.</li>
         </ul>
+        <button class="btn" id="bhow" style="margin-top:10px">Onde colocar o celular?</button>
       </div>
     </div>
   </div>
 </div></section>
 
 <section class="band hidden" id="res"><div class="wrap">
+  <div class="demobar hidden" id="demobar"><span><b>Exemplo ilustrativo.</b> Assim fica a análise de um treino. Grave o seu para ver os seus números.</span><label class="btn pri" for="fcam">● Gravar treino</label></div>
   <h2 id="rtitle">Resultado da sessão</h2>
   <div class="tiles" id="tiles"></div>
   <div class="fig"><svg id="chart" role="img" aria-label="Velocidade do punho ao longo do vídeo"></svg></div>
-  <div class="legend"><span><i class="dot" style="background:var(--fh)"></i>Forehand</span><span><i class="dot" style="background:var(--bh)"></i>Backhand</span><span><i class="dot" style="background:var(--sv)"></i>Saque</span><span><i class="dot" style="background:var(--vo)"></i>Voleio</span><span>Toque numa bola para ver o golpe em câmera lenta.</span></div>
+  <div class="legend"><span><i class="dot" style="background:var(--fh)"></i>Forehand</span><span><i class="dot" style="background:var(--bh)"></i>Backhand</span><span><i class="dot" style="background:var(--sv)"></i>Saque</span><span><i class="dot" style="background:var(--vo)"></i>Voleio</span><span>Toque numa bolinha para ver o golpe.</span></div>
   <div class="cols">
     <div class="card report" id="report"></div>
     <div class="card"><h3 style="margin-bottom:8px">Por tipo de golpe</h3><div id="types"></div></div>
@@ -210,7 +247,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <label>Há quanto tempo joga<select id="p_exp"><option value="0">Menos de 1 ano</option><option value="1">1 a 3 anos</option><option value="3">3 a 10 anos</option><option value="10">Mais de 10 anos</option></select></label>
     <label>Treinos por semana<select id="p_freq"><option>1</option><option selected>2</option><option>3</option><option>4+</option></select></label>
     <label>Objetivo<select id="p_goal"><option>Mais consistência</option><option>Mais potência</option><option>Melhorar o saque</option><option>Competir em torneios</option></select></label>
-    <div style="grid-column:1/-1" class="row"><button class="btn pri" style="color:#0f1a2a">Salvar perfil</button><span class="small" id="psaved" style="color:var(--mute)"></span></div>
+    <div style="grid-column:1/-1" class="row"><button class="btn pri" style="color:#0f1a2a">Salvar perfil</button><span class="small" id="psaved" style="color:var(--mute)"></span><button type="button" class="link" id="btut" style="margin-left:auto">Ver o tutorial de novo</button></div>
   </form>
 </div></section>
 </main>
@@ -234,6 +271,21 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </div></section>
 </main>
 
+<div class="onb hidden" id="onb" role="dialog" aria-modal="true" aria-label="Boas-vindas">
+  <div class="onbbox">
+    <div class="onbtrack" id="onbtrack">
+      <section class="slide"><div class="sart" data-art="0"></div><h2>Seu professor de tênis no bolso</h2><p>Coloque o celular no tripé e grave o seu treino. Só isso.</p></section>
+      <section class="slide"><div class="sart" data-art="1"></div><h2>A IA assiste e corrige</h2><p>Ela encontra cada golpe, mede o movimento e diz o que fazer melhor, como um professor.</p></section>
+      <section class="slide"><div class="sart" data-art="2"></div><h2>Treine e veja a evolução</h2><p>Receba exercícios para os seus pontos fracos e acompanhe a nota subir a cada sessão.</p></section>
+    </div>
+    <div class="dots" id="onbdots"><i></i><i></i><i></i></div>
+    <div class="row" style="justify-content:space-between"><button class="link" id="onbskip">Pular</button><button class="btn pri big" id="onbnext">Próximo</button></div>
+  </div>
+</div>
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="mbox"><button class="mclose" id="mclose" aria-label="Fechar">✕</button><div id="mbody"></div></div>
+</div>
+
 <nav class="nav" aria-label="Seções">
   <a href="#perfil" data-v="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</a>
   <a href="#espelho" data-v="espelho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/><circle class="b" cx="9.5" cy="12" r="2.5"/></svg>Espelho</a>
@@ -242,14 +294,15 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </nav>
 
 <script src="analysis.js"></script>
+<script src="art.js"></script>
 <script type="module">
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COL = {Forehand:'var(--fh)',Backhand:'var(--bh)',Saque:'var(--sv)',Voleio:'var(--vo)'};
-const HEX = {Forehand:'#d9f53a',Backhand:'#ff7a59',Saque:'#5cc8ff',Voleio:'#b394ff'};
+const HEX = {Forehand:'#a3e03b',Backhand:'#ff7a59',Saque:'#5cc8ff',Voleio:'#b394ff'};
 const v = $('vid'), cv = $('cv'), ctx = cv.getContext('2d');
-let lmk = null, tsBase = 0, data = null, res = null, sel = -1, stopAt = null, cancel = false, fileName = '';
+let busy = false, lmk = null, tsBase = 0, data = null, res = null, sel = -1, stopAt = null, cancel = false, fileName = '';
 
 function fail(msg){ const e=$('err'); e.textContent=msg; e.classList.remove('hidden'); }
 function okMsg(){ $('err').classList.add('hidden'); }
@@ -269,10 +322,10 @@ function loadFile(f){
   if (!f) return;
   okMsg(); fileName = f.name || 'vídeo';
   if (v.src) URL.revokeObjectURL(v.src);
-  v.src = URL.createObjectURL(f); v.classList.remove('hidden'); $('empty').classList.add('hidden');
-  data = null; res = null; sel = -1; $('res').classList.add('hidden');
+  v.src = URL.createObjectURL(f); v.classList.remove('hidden'); $('empty').classList.add('hidden'); $('stage').classList.remove('isempty');
+  data = null; res = null; sel = -1; $('res').classList.add('hidden'); $('demo').classList.add('hidden'); $('demobar').classList.add('hidden'); $('pctl').classList.remove('hidden');
   $('fname').textContent = 'Vídeo: ' + fileName;
-  v.onloadedmetadata = () => { $('bgo').disabled = false; $('bplay').disabled = false; $('fname').textContent = `Vídeo: ${fileName} · ${v.duration.toFixed(1)} s`; sizeCanvas(); draw(); };
+  v.onloadedmetadata = () => { $('bgo').disabled = false; $('bplay').disabled = false; $('fname').textContent = `Vídeo: ${fileName} · ${v.duration.toFixed(1)} s`; sizeCanvas(); draw(); startAnalysis(); };
   v.onerror = () => fail('Não consegui abrir este vídeo. Tente MP4 ou MOV gravado pelo celular.');
 }
 $('fcam').onchange = e => loadFile(e.target.files[0]);
@@ -280,10 +333,11 @@ $('fgal').onchange = e => loadFile(e.target.files[0]);
 
 function seek(t){ return new Promise(r => { const h=()=>{ v.removeEventListener('seeked',h); r(); }; v.addEventListener('seeked',h); v.currentTime=t; }); }
 
-$('bgo').onclick = async () => {
-  okMsg(); cancel=false;
-  $('bgo').disabled=true; $('bstop').classList.remove('hidden'); $('prog').classList.remove('hidden');
-  $('ptxt').textContent='Carregando a IA de pose (primeira vez pode levar alguns segundos)…';
+async function startAnalysis(){
+  if (busy) return; busy=true;
+  okMsg(); cancel=false; $('stitle').textContent='Analisando o seu treino';
+  $('bgo').disabled=true; $('bstop').classList.remove('hidden'); $('prog').classList.remove('hidden'); $('steps').classList.add('hidden');
+  $('pbar').style.width='0%'; $('ptxt').textContent='Preparando o professor… (na primeira vez leva alguns segundos)';
   try{
     try{ await v.play(); }catch(e){} v.pause();
     const m = await getModel();
@@ -296,19 +350,21 @@ $('bgo').onclick = async () => {
       const r = m.detectForVideo(v, tsBase + Math.round(k*1000/fps) + 1);
       if (r.landmarks && r.landmarks[0]) frames[k] = { lm: r.landmarks[0].map(p=>[p.x,p.y,p.visibility??1]), w: r.worldLandmarks[0].map(p=>[p.x,p.y,p.z]) };
       if (k%3===0){ draw(); const el=(performance.now()-t0)/1000, eta=el/(k+1)*(n-k-1);
-        $('pbar').style.width=(100*(k+1)/n)+'%'; $('ptxt').textContent=`Analisando quadro ${k+1} de ${n} · faltam ~${Math.ceil(eta)} s`; }
+        $('pbar').style.width=(100*(k+1)/n)+'%'; $('ptxt').textContent=`${k<n*.35?'Encontrando o jogador':k<n*.7?'Medindo cada golpe':'Quase lá'}… ${Math.round(100*(k+1)/n)}% · cerca de ${Math.max(1,Math.ceil(eta))} s`; }
     }
     tsBase += Math.round(v.duration*1000)+5000;
     if (cancel){ $('ptxt').textContent='Análise interrompida.'; data=null; return; }
     const seen = frames.filter(Boolean).length;
     if (seen < n*0.2) { fail('A IA não encontrou o jogador na maior parte do vídeo. Enquadre o corpo inteiro e tente de novo.'); }
     res = QL.analyze(data, { hand: $('hand').value });
-    $('ptxt').textContent = `Pronto: ${res.strokes.length} golpes em ${v.duration.toFixed(0)} s.`;
+    $('ptxt').textContent = res.strokes.length ? `Pronto! ${res.strokes.length} golpes analisados. Veja o relatório abaixo.` : 'Não encontrei golpes neste vídeo. Veja as dicas de como filmar.';
+    $('stitle').textContent='Análise pronta';
     render(); saveHist();
     $('res').classList.remove('hidden'); $('res').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){ console.error(e); fail('Falha ao analisar: '+(e && e.message || e)); }
-  finally{ $('bgo').disabled=false; $('bstop').classList.add('hidden'); }
-};
+  finally{ busy=false; $('bgo').disabled=false; $('bstop').classList.add('hidden'); }
+}
+$('bgo').onclick = startAnalysis;
 $('bstop').onclick = () => { cancel = true; };
 
 /* ---------- overlay ---------- */
@@ -325,7 +381,7 @@ function draw(){
   // rastro do punho
   if (res){ const wi = res.hand==='R'?16:15; ctx.lineWidth=3; for(let j=Math.max(1,k-14);j<=k;j++){ const a=data.frames[j-1], b=data.frames[j]; if(!a||!b) continue; ctx.strokeStyle=`rgba(217,245,58,${(j-k+15)/15})`; ctx.beginPath(); ctx.moveTo(...P(a.lm[wi])); ctx.lineTo(...P(b.lm[wi])); ctx.stroke(); } }
   ctx.lineCap='round';
-  for (const [a,b] of BONES){ const on=dom.includes(a)&&dom.includes(b); ctx.strokeStyle=on?'#d9f53a':'rgba(255,255,255,.9)'; ctx.lineWidth=on?5:3; ctx.beginPath(); ctx.moveTo(...P(f.lm[a])); ctx.lineTo(...P(f.lm[b])); ctx.stroke(); }
+  for (const [a,b] of BONES){ const on=dom.includes(a)&&dom.includes(b); ctx.strokeStyle=on?'#a3e03b':'rgba(255,255,255,.9)'; ctx.lineWidth=on?5:3; ctx.beginPath(); ctx.moveTo(...P(f.lm[a])); ctx.lineTo(...P(f.lm[b])); ctx.stroke(); }
   ctx.fillStyle='#fff'; for (const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){ const [x,y]=P(f.lm[i]); ctx.beginPath(); ctx.arc(x,y,i===0?6:3.5,0,7); ctx.fill(); }
   if (res){ const st=res.strokes.find(x=>Math.abs(x.t-v.currentTime)<0.35); if(st){ ctx.font='700 22px "Barlow Condensed",sans-serif'; const txt=`#${st.n} ${st.type}${st.twoHand?' 2 mãos':''} · ${Math.round(st.m.speed)} km/h`; const w=ctx.measureText(txt).width+20; ctx.fillStyle='rgba(8,16,32,.72)'; ctx.fillRect(12,12,w,34); ctx.fillStyle=HEX[st.type]; ctx.fillText(txt,22,37); } }
 }
@@ -336,7 +392,7 @@ v.addEventListener('seeked',()=>{ draw(); moveHead(); });
 $('bplay').onclick = () => { stopAt=null; v.paused ? v.play().catch(()=>{}) : v.pause(); };
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ v.playbackRate=+b.dataset.r; document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
 function setRate(r){ v.playbackRate=r; document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed', +x.dataset.r===r)); }
-function playStroke(i){ if(!res||!res.strokes[i]) return; select(i); const st=res.strokes[i]; v.pause(); v.currentTime=Math.max(0,st.t-1.0); setRate(0.25); stopAt=st.t+0.8; v.play().catch(()=>{}); $('stage').scrollIntoView({behavior:'smooth',block:'center'}); }
+function playStroke(i){ if(!res||!res.strokes[i]) return; select(i); if(res.demo){ $('detail').scrollIntoView({behavior:'smooth',block:'start'}); return; } const st=res.strokes[i]; v.pause(); v.currentTime=Math.max(0,st.t-1.0); setRate(0.25); stopAt=st.t+0.8; v.play().catch(()=>{}); $('stage').scrollIntoView({behavior:'smooth',block:'center'}); }
 $('bprev').onclick=()=>playStroke(Math.max(0,sel-1));
 $('bnext').onclick=()=>playStroke(Math.min(res.strokes.length-1,sel+1));
 
@@ -367,7 +423,8 @@ function renderReport(){
   const P=loadProf(), nm=P.name?esc(P.name.split(' ')[0])+', ':'';
   const topType=Object.entries(S.by).sort((a,b)=>b[1].n-a[1].n)[0];
   const weak=Object.entries(S.by).filter(([t,b])=>b.focus&&b.focus.t).sort((a,b)=>b[1].focus.share-a[1].focus.share)[0];
-  const talk = `${nm}analisei ${S.n} golpes. ${S.score>=75?'Sessão muito boa, a técnica está sólida.':S.score>=55?'Boa base, com ajustes claros para fazer.':'Tem bastante coisa para lapidar, e isso é ótimo: dá para evoluir rápido.'} Seu golpe mais usado foi o ${topType[0].toLowerCase()} (${topType[1].n}×, média de ${Math.round(topType[1].avg)} km/h no punho).${weak?` Se for para mudar só uma coisa no próximo treino: ${esc(QL.MET[weak[1].focus.k].l.toLowerCase())} no ${weak[0].toLowerCase()}. Montei os exercícios na aba Treinos.`:''}`;
+  let talk = `${nm}analisei ${S.n} golpes. ${S.score>=75?'Sessão muito boa, a técnica está sólida.':S.score>=55?'Boa base, com ajustes claros para fazer.':'Tem bastante coisa para lapidar, e isso é ótimo: dá para evoluir rápido.'} Seu golpe mais usado foi o ${topType[0].toLowerCase()} (${topType[1].n}×, média de ${Math.round(topType[1].avg)} km/h no punho).${weak?` Se for para mudar só uma coisa no próximo treino: ${esc(QL.MET[weak[1].focus.k].l.toLowerCase())} no ${weak[0].toLowerCase()}. Montei os exercícios na aba Treinos.`:''}`;
+  talk = talk.charAt(0).toUpperCase()+talk.slice(1);
   $('report').innerHTML = `<h3>Relatório do professor</h3><p class="prof" style="margin:10px 0 14px">${talk}</p>
     <h3 style="font-size:18px">O que você fez bem</h3>
     <p>${good.length ? good.map(([k,p])=>`${QL.MET[k].l} dentro da faixa em ${Math.round(p*100)}% dos golpes`).join('; ')+'.' : 'Ainda nenhum ponto dentro da faixa com regularidade — normal no começo. Foque em um ajuste por vez.'}</p>
@@ -396,12 +453,13 @@ function select(i){
   const ch=document.querySelector(`#strip .chip[data-i="${i}"]`); if(ch) ch.scrollIntoView({block:'nearest',inline:'nearest'});
   const x=res&&res.strokes[i]; if(!x){ $('detail').innerHTML=''; return; }
   const ref=QL.REF[x.type];
-  const rows=Object.keys(QL.MET).filter(k=>x.m[k]!=null).map(k=>{ const s=x.status[k]; return `<tr><td>${QL.MET[k].l}</td><td class="num">${fmt(k,x.m[k])}</td><td>${refTxt(k,ref[k])}</td><td class="${s==='ok'?'st-ok':s?'st-bad':''}">${s==='ok'?'Dentro':s==='lo'?'Abaixo':s==='hi'?'Acima':'—'}</td></tr>`; }).join('');
+  const rows=Object.keys(QL.MET).filter(k=>x.m[k]!=null).map(k=>{ const s=x.status[k]; return `<div class="mrow"><button class="mbtn" data-m="${k}"><span class="q">?</span>${QL.MET[k].l}</button><span class="num mv">${fmt(k,x.m[k])}</span><span class="pill ${s==='ok'?'ok':s?'bad':''}">${s==='ok'?'Dentro':s==='lo'?'Abaixo':s==='hi'?'Acima':'—'}</span><span class="mref">referência: ${refTxt(k,ref[k])}</span></div>`; }).join('');
   $('detail').innerHTML = `<div class="row" style="justify-content:space-between"><h3>#${x.n} ${x.type}${x.twoHand?' (2 mãos)':''} · ${x.t.toFixed(2)} s</h3><button class="btn pri" id="bslow" style="color:#0f1a2a">Ver em câmera lenta</button></div>
     <p class="small" style="color:var(--mute);margin:4px 0 10px">Punho a ${Math.round(x.m.speed)} km/h · nota técnica ${x.score}/100</p>
-    <table class="stack"><thead><tr><th>Medida</th><th class="num">Você</th><th>Referência</th><th>Situação</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="small" style="color:var(--mute);margin:0 0 4px">Toque no <b>?</b> para entender cada medida.</p><div class="mlist">${rows}</div>
     ${x.tips.length?`<h3 style="font-size:18px;margin-top:14px">Dicas para este golpe</h3><ul class="tips" style="font-size:15px">${x.tips.slice(0,3).map(t=>`<li>${esc(t.t)}</li>`).join('')}</ul>`:'<p>Golpe dentro de todas as faixas de referência.</p>'}`;
-  $('bslow').onclick=()=>playStroke(i);
+  $('bslow').onclick=()=>playStroke(i); if(res.demo) $('bslow').classList.add('hidden');
+  $('detail').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>openMetric(b.dataset.m));
   moveHead();
 }
 
@@ -423,7 +481,7 @@ function drawChart(){
   chart.querySelectorAll('g[data-i]').forEach(g=>g.onclick=()=>playStroke(+g.dataset.i));
   head=chart.querySelector('#head'); chart._X=X; moveHead();
 }
-function moveHead(){ if(head&&chart._X){ const x=chart._X(v.currentTime||0); head.setAttribute('x1',x); head.setAttribute('x2',x); } }
+function moveHead(){ if(head&&res&&res.demo){ head.setAttribute('opacity','0'); return; } if(head&&chart._X){ head.setAttribute('opacity','.6'); const x=chart._X(v.currentTime||0); head.setAttribute('x1',x); head.setAttribute('x2',x); } }
 const ro=new ResizeObserver(drawChart); ro.observe(chart);
 
 /* ---------- resumo e histórico ---------- */
@@ -486,7 +544,7 @@ function drawEvo(){
   const step=Math.max(1,Math.ceil(n/(W<520?4:8)));
   g+=h.map((x,i)=>i%step===0||i===n-1?`<text x="${X(i)}" y="${H-8}" font-size="12" text-anchor="middle" fill="var(--mute)">${esc(x.when.split(' ')[0].slice(0,5))}</text>`:'').join('');
   for(const t of ['Forehand','Backhand','Saque']) g+=line(h.map(x=>x.by[t]?x.by[t].avg:null),HEX[t],Ys,1.5);
-  g+=line(h.map(x=>x.score),'#2c5aa0',Y,3);
+  g+=line(h.map(x=>x.score),'#a3e03b',Y,3);
   echart.innerHTML=g;
 }
 new ResizeObserver(drawEvo).observe(echart);
@@ -522,18 +580,79 @@ const DKEY='quadralab.drills.v1';
 function loadDone(){ try{ return JSON.parse(localStorage.getItem(DKEY)||'{}'); }catch(e){ return {}; } }
 function renderTreinos(){
   const h=loadHist().slice(0,3), P=loadProf(), nm=P.name?esc(P.name.split(' ')[0])+', ':'';
-  if(!h.length){ $('tprof').innerHTML=`<p style="margin:0">${nm}grave um treino na aba Espelho. Depois da análise eu monto seus exercícios aqui.</p>`; $('tlist').innerHTML=''; return; }
+  if(!h.length){ $('tprof').innerHTML=`<p style="margin:0">${nm}grave um treino na aba Espelho. Depois da análise eu monto seus exercícios aqui, com desenhos de como fazer.</p><a class="btn pri" href="#espelho" style="margin-top:12px;color:#0b1a3d">Ir para o Espelho</a>`.replace(/^<p style="margin:0">(.)/,(m,c)=>m.slice(0,-1)+c.toUpperCase());
+    const ex=[['Forehand','rot',DRILLS.rot[0]],['Saque','knee',DRILLS_S.knee[0]]];
+    $('tlist').innerHTML=`<div class="row" style="justify-content:space-between"><h3>Prévia: é assim que fica</h3><span class="pill" style="padding:3px 10px">exemplo</span></div>`+ex.map(([t,m,d])=>`<div class="drill" style="opacity:.85"><div class="ic">${ART.metric(m)}</div><div><h3>${esc(d[0])}</h3><p>${esc(d[1])}</p><p class="small"><span class="tag">${t}</span><span class="tag">${esc(d[2])}</span> Dica: “${esc(d[3])}”</p></div><span></span></div>`).join('');
+    return; }
   const w={};
   h.forEach((s,si)=>Object.entries(s.by).forEach(([t,b])=>{ if(b.focus){ const k=t+'|'+b.focus; w[k]=(w[k]||0)+b.n*(3-si); } }));
   const top=Object.keys(w).sort((a,b)=>w[b]-w[a]).slice(0,3);
   const done=loadDone(), items=[];
   top.forEach(k=>{ const [t,m]=k.split('|'); const src=(t==='Saque'&&DRILLS_S[m])||DRILLS[m]||[]; src.forEach(d=>items.push({t,m,d,id:(t+'-'+m+'-'+d[0]).replace(/\W+/g,'-').toLowerCase()})); });
   const goalTxt={'Mais potência':'Como seu objetivo é potência, capriche na rotação e no uso das pernas.','Melhorar o saque':'Como seu objetivo é o saque, faça pelo menos 30 saques no fim de cada treino.','Competir em torneios':'Para competir, termine cada treino com 10 min de pontos disputados aplicando o ajuste.','Mais consistência':'Para ganhar consistência, priorize repetição com bola lenta antes de acelerar.'}[P.goal]||'';
-  $('tprof').innerHTML = top.length ? `<p style="margin:0">${nm}nas últimas ${h.length} sessão(ões), o que mais se repetiu foi: ${top.map(k=>{const [t,m]=k.split('|'); return `<b>${esc(QL.MET[m].l.toLowerCase())}</b> no ${t.toLowerCase()}`;}).join(', ')}. ${goalTxt} Faça estes exercícios e grave de novo em 1 a 2 semanas para conferir.</p>` : `<p style="margin:0">${nm}seus golpes ficaram dentro das faixas de referência. Mantenha o volume e grave de novo para acompanhar.</p>`;
+  const cap=t=>t.replace(/^(<p style="margin:0">)(.)/,(m,a,c)=>a+c.toUpperCase());
+  $('tprof').innerHTML = cap(top.length ? `<p style="margin:0">${nm}nas últimas ${h.length} sessão(ões), o que mais se repetiu foi: ${top.map(k=>{const [t,m]=k.split('|'); return `<b>${esc(QL.MET[m].l.toLowerCase())}</b> no ${t.toLowerCase()}`;}).join(', ')}. ${goalTxt} Faça estes exercícios e grave de novo em 1 a 2 semanas para conferir.</p>` : `<p style="margin:0">${nm}seus golpes ficaram dentro das faixas de referência. Mantenha o volume e grave de novo para acompanhar.</p>`);
   const nd=items.filter(x=>done[x.id]).length;
-  $('tlist').innerHTML = items.length ? `<div class="row" style="justify-content:space-between"><h3>Exercícios da semana</h3><span class="small" style="color:var(--mute)">${nd} de ${items.length} feitos</span></div>` + items.map(x=>`<div class="drill"><input type="checkbox" data-id="${x.id}" ${done[x.id]?'checked':''} aria-label="Marcar ${esc(x.d[0])} como feito"><div><h3>${esc(x.d[0])}</h3><p>${esc(x.d[1])}</p><p class="small"><span class="tag">${x.t}</span><span class="tag">${esc(x.d[2])}</span> Dica: “${esc(x.d[3])}”</p></div></div>`).join('') : '';
+  $('tlist').innerHTML = items.length ? `<div class="row" style="justify-content:space-between"><h3>Exercícios da semana</h3><span class="small" style="color:var(--mute)">${nd} de ${items.length} feitos</span></div>` + items.map(x=>`<div class="drill"><div class="ic">${ART.metric(x.m)}</div><div><h3>${esc(x.d[0])}</h3><p>${esc(x.d[1])}</p><p class="small"><span class="tag">${x.t}</span><span class="tag">${esc(x.d[2])}</span> Dica: “${esc(x.d[3])}”</p></div><input type="checkbox" data-id="${x.id}" ${done[x.id]?'checked':''} aria-label="Marcar ${esc(x.d[0])} como feito"></div>`).join('') : '';
   $('tlist').querySelectorAll('input[data-id]').forEach(c=>c.onchange=()=>{ const d=loadDone(); if(c.checked) d[c.dataset.id]=1; else delete d[c.dataset.id]; try{ localStorage.setItem(DKEY,JSON.stringify(d)); }catch(e){} renderTreinos(); });
 }
+
+/* ---------- explicações das medidas ---------- */
+const EXPL={
+  rot:['Quanto os ombros giram do começo da preparação até o fim do golpe. É o motor do golpe: o giro do tronco gera a maior parte da força, não o braço.','Prepare cedo levando o ombro da frente até apontar para a bola.'],
+  xfac:['A diferença entre o giro dos ombros e o do quadril na preparação. O tronco gira mais que o quadril, como uma mola que se carrega e depois solta.','Na preparação, segure o quadril um pouco e gire mais o tronco.'],
+  elbow:['O ângulo do cotovelo no momento em que a raquete encontra a bola. Braço muito dobrado indica bola colada ao corpo; no saque, o braço deve estar quase reto.','Encontre a bola um pouco longe do corpo e à frente.'],
+  knee:['O quanto você dobra os joelhos antes de bater (o menor ângulo). Pernas dobradas dão base e empurram o golpe de baixo para cima.','Pense em "sentar" um pouco na preparação e empurrar o chão.'],
+  contactH:['A altura em que o punho está no contato, comparada ao seu corpo. No forehand e backhand o ideal é entre a cintura e o peito; no saque, o mais alto possível.','Ajuste os pés para a bola chegar na sua zona de conforto.'],
+  ext:['A distância entre o ombro e o punho no contato, em relação ao braço esticado. Mostra se você deu espaço para o braço trabalhar.','Mantenha a bola a cerca de um braço e meio do corpo.'],
+  finish:['Até onde a mão vai depois do golpe. Uma terminação alta, por cima do ombro oposto, mostra que você acelerou até o fim.','Termine com a raquete por cima do ombro e segure 1 segundo.'],
+  lean:['O quanto o tronco está inclinado no contato. Inclinação grande costuma tirar o equilíbrio e a precisão.','Cabeça parada e tronco firme no contato.'],
+  prep:['O tempo entre o ponto mais lento da preparação e o contato. Muito curto indica golpe brusco; muito longo, preparação atrasada.','Prepare assim que souber o lado da bola e acelere de forma contínua.']
+};
+function openModal(html){ $('mbody').innerHTML=html; $('modal').classList.remove('hidden'); $('mclose').focus(); }
+function closeModal(){ $('modal').classList.add('hidden'); }
+$('mclose').onclick=closeModal; $('modal').onclick=e=>{ if(e.target.id==='modal') closeModal(); };
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); } });
+function openMetric(k){ const e=EXPL[k]||['',''], r=res&&sel>=0&&res.strokes[sel]?res.strokes[sel]:null;
+  openModal(`<h2 id="mtitle">${QL.MET[k].l}</h2>${ART.metric(k)}<p>${e[0]}</p><p><b>Dica do professor:</b> ${e[1]}</p>${r&&r.m[k]!=null?`<p class="small" style="color:var(--mute)">No golpe #${r.n}: ${fmt(k,r.m[k])} · referência ${refTxt(k,QL.REF[r.type][k])}</p>`:''}`); }
+$('bhow').onclick=()=>openModal(`<h2 id="mtitle">Onde colocar o celular</h2>${ART.film()}<p><b>A · Atrás da linha de fundo</b> (melhor): o celular fica centralizado, a uns 3–4 m atrás de você, e pega forehand e backhand iguais.</p><p><b>B · Na lateral</b>: bom para ver o saque e a altura do contato.</p>${ART.filmSide()}<p>Tripé a 1–1,5 m do chão e o corpo inteiro no quadro, dos pés à raquete levantada.</p>`);
+$('howside').innerHTML=ART.filmSide();
+
+/* ---------- boas-vindas ---------- */
+const OKEY='quadralab.onboard.v1';
+document.querySelectorAll('#onb .sart').forEach(d=>d.innerHTML=ART.onb(+d.dataset.art));
+const track=$('onbtrack'), dots=[...document.querySelectorAll('#onbdots i')];
+function onbIdx(){ return Math.round(track.scrollLeft/(track.clientWidth||1)); }
+function onbSync(){ const i=onbIdx(); dots.forEach((d,j)=>d.classList.toggle('on',j===i)); $('onbnext').textContent=i>=2?'Começar':'Próximo'; }
+track.addEventListener('scroll',()=>requestAnimationFrame(onbSync));
+function onbClose(){ $('onb').classList.add('hidden'); try{ localStorage.setItem(OKEY,'1'); }catch(e){} }
+$('onbnext').onclick=()=>{ const i=onbIdx(); if(i>=2) onbClose(); else track.scrollTo({left:(i+1)*track.clientWidth,behavior:'smooth'}); };
+$('onbskip').onclick=onbClose;
+$('btut').onclick=()=>{ $('onb').classList.remove('hidden'); track.scrollLeft=0; onbSync(); };
+let seenOnb=false; try{ seenOnb=!!localStorage.getItem(OKEY); }catch(e){}
+if(!seenOnb){ $('onb').classList.remove('hidden'); onbSync(); }
+
+/* ---------- exemplo pronto ---------- */
+function showDemo(){
+  const fps=30, dur=33, E=[
+    ['Forehand',3.2,{speed:68,rot:95,xfac:28,elbow:142,knee:138,contactH:.62,ext:.86,finish:1.3,lean:8,prep:.42}],
+    ['Backhand',6.1,{speed:58,rot:52,xfac:12,elbow:160,knee:150,contactH:.5,ext:.8,finish:1.0,lean:10,prep:.45},1],
+    ['Forehand',8.9,{speed:74,rot:110,xfac:32,elbow:150,knee:128,contactH:.7,ext:.9,finish:1.5,lean:6,prep:.38}],
+    ['Forehand',11.6,{speed:61,rot:64,xfac:14,elbow:98,knee:162,contactH:.1,ext:.66,finish:.7,lean:26,prep:.7}],
+    ['Backhand',14.4,{speed:63,rot:70,xfac:20,elbow:165,knee:140,contactH:.55,ext:.82,finish:1.1,lean:12,prep:.4},1],
+    ['Saque',18.0,{speed:82,rot:120,elbow:158,knee:152,contactH:2.1,ext:.93,prep:.5}],
+    ['Forehand',21.3,{speed:70,rot:102,xfac:26,elbow:138,knee:134,contactH:.55,ext:.84,finish:1.4,lean:9,prep:.44}],
+    ['Voleio',24.0,{speed:40,rot:35,knee:140,elbow:120,contactH:.8,ext:.75,lean:10}],
+    ['Backhand',26.8,{speed:55,rot:48,xfac:9,elbow:150,knee:158,contactH:.4,ext:.78,finish:.7,lean:14,prep:.55},1],
+    ['Saque',30.2,{speed:78,rot:110,elbow:165,knee:132,contactH:2.2,ext:.95,prep:.48}]];
+  const strokes=E.map(([type,t,m,two],i)=>Object.assign({i:Math.round(t*fps),t,tb:t-(m.prep||.4),type,twoHand:!!two,side:0,m,n:i+1},QL.grade(type,m)));
+  const speed=Array.from({length:dur*fps},(_,k)=>{ const t=k/fps; let s=5+2.5*Math.sin(k*.09)+1.5*Math.sin(k*.031+1); for(const x of strokes) s+=x.m.speed*Math.exp(-((t-x.t)**2)/(2*.12**2)); return Math.max(0,s); });
+  res={hand:'R',fps,speed,strokes,summary:QL.summarize(strokes,dur,1),demo:true}; data=null;
+  $('demo').innerHTML=ART.demoStage(); $('demo').classList.remove('hidden'); $('empty').classList.add('hidden'); $('stage').classList.remove('isempty'); $('pctl').classList.add('hidden');
+  $('demobar').classList.remove('hidden'); $('res').classList.remove('hidden');
+  render(); $('res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bdemo').onclick=showDemo;
 
 /* ---------- navegação ---------- */
 const VIEWS=['perfil','espelho','evolucao','treinos'];
