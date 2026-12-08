@@ -7,6 +7,7 @@ Foco: jogo individual, a IA no papel de professor (sem a parte social de marcar 
 ## Abas
 - **Perfil** — nome, mão, backhand, experiência, objetivo; nível estimado pela IA
 - **Espelho** — aluno + data da aula, grava/escolhe um ou vários vídeos do mesmo treino (viram uma sessão e um relatório só), relatório do professor em PDF, golpe a golpe em câmera lenta
+- **Celular** — instala na tela inicial (manifest + ícone P Castelli), guarda a IA no aparelho (sw.js), mantém a tela ligada durante a análise, aceita vídeo em pé
 - **Evolução** — nota técnica e velocidade por sessão, primeira × mais recente
 - **Treinos** — exercícios montados a partir dos pontos fracos que mais se repetem, com check de feito
 

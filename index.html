@@ -2,7 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1f4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quadra Lab">
 <title>Quadra Lab</title>
 <meta name="description" content="Quadra Lab: grave seu treino de tênis e a IA analisa cada golpe como um professor, com relatório, evolução e plano de exercícios.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +40,7 @@ button,select,input{font:inherit}
 .ballic{width:34px;height:34px;flex:none}
 .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;position:relative}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.stage{position:relative;background:var(--surround);border:3px solid #fff;border-radius:6px;aspect-ratio:16/10;overflow:hidden;box-shadow:0 18px 40px -20px rgba(0,0,0,.6)}
+.stage{position:relative;background:var(--surround);border:3px solid #fff;border-radius:6px;aspect-ratio:var(--ar,16/10);overflow:hidden;box-shadow:0 18px 40px -20px rgba(0,0,0,.6)}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .stage video{object-fit:contain;background:#1f5a3e}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
@@ -51,6 +59,11 @@ select{min-height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.6);b
 select option{color:#0f1a2a}
 .sin{min-height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.2);color:#fff;padding:8px 10px;font-size:16px;width:100%;color-scheme:dark}.sin::placeholder{color:rgba(255,255,255,.6)}
 .clipbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.clips{display:flex;flex-wrap:wrap;gap:6px}.clips button{min-height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;padding:4px 12px;cursor:pointer;font-size:14px}.clips button[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:#0b1a3d;font-weight:700}.clips button:disabled{opacity:.6;cursor:default}
+.aula{padding:12px 14px;margin-bottom:12px}.aula .row{gap:10px}.aula label.f{font-size:13px}
+.stage.portrait{aspect-ratio:var(--ar,9/16);height:min(70vh,640px);width:auto;max-width:100%;margin-inline:auto}
+.inst{display:flex;gap:10px;align-items:center;background:rgba(163,224,59,.14);border:1px solid var(--ball);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:14px}.inst img{width:40px;height:40px;border-radius:9px;flex:none}.inst p{margin:0;flex:1}.inst .x{background:none;border:0;color:inherit;font-size:20px;min-width:40px;min-height:40px;cursor:pointer}
+.sprog{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;background:rgba(6,16,42,.82);color:#fff;border-radius:8px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:6px}.sprog .bar{height:6px}
+.wake{font-size:13px;opacity:.85;margin:6px 0 0}
 .efilt select{min-height:40px;color:var(--ink);background:var(--card);border-color:var(--line)}
 .bar{height:10px;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}
 .bar>i{display:block;height:100%;width:0;background:var(--ball);transition:width .2s}
@@ -99,7 +112,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 24px -18px rgba(0,0,0,.5)}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;min-height:60px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600}
 .nav a svg{width:24px;height:24px}
-.nav a[aria-current=page]{color:var(--clay)}
+.nav a[aria-current=page]{color:light-dark(#0f2a66,#a3e03b);box-shadow:inset 0 3px 0 var(--ball)}
 .nav a[aria-current=page] svg circle.b{fill:var(--ball)}
 .nav a:focus-visible{outline:3px solid var(--clay);outline-offset:-3px}
 .phead{background:linear-gradient(160deg,#0f2a66,#0a1f4f);color:#fff}.phead h2,.top h1{color:#fff}.phead h2::after,.brand h1::after{content:"";display:block;width:48px;height:4px;background:var(--ball);border-radius:2px;margin-top:10px}
@@ -193,6 +206,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .doc.pdfmode .kp{grid-template-columns:repeat(4,minmax(0,1fr))}.doc.pdfmode section,.doc.pdfmode .dh{padding:18px 26px}
 @media print{body>*:not(#rep){display:none!important}.rep{position:static;overflow:visible;background:#fff;padding:0}.noprint{display:none!important}.doc{box-shadow:none;margin:0;max-width:none;border-radius:0}.doc .dh,.doc .kp div,.doc .num1{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:0;background:#fff}@page{margin:12mm}}
 .btnd{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+@media(max-width:480px){.mrow .mv{font-size:14px;text-align:right;max-width:7.5em;white-space:normal;line-height:1.15}.doc .dh{flex-wrap:nowrap;align-items:flex-start}.doc .dh h1{font-size:23px}.doc .dh .plogo{width:70px;flex:none}.repbar .rname input{width:150px}}
+.doc.pdfmode .dh{flex-wrap:wrap;align-items:center}.doc.pdfmode .dh h1{font-size:30px}.doc.pdfmode .dh .plogo{width:120px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <main class="view" id="v-espelho">
@@ -203,12 +218,18 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <div class="partner"><span>com</span><i class="plogo" data-logo></i></div>
     <p style="flex-basis:100%">Grave seu treino, a IA encontra cada golpe e mede o seu movimento.</p>
   </div>
+  <div class="inst hidden" id="inst"><img src="icons/icon-180.png" alt=""><p id="insttxt"></p><button class="btn pri hidden" id="instbtn" style="color:#0b1a3d">Instalar</button><button class="x" id="instx" aria-label="Fechar">✕</button></div>
   <div class="grid">
     <div>
+      <div class="panel aula">
+        <div class="row"><label class="f">Aluno<input class="sin" id="s_student" list="students" placeholder="Nome do aluno" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label><label class="f" style="flex:0 1 150px">Data da aula<input class="sin" id="s_date" type="date"></label></div>
+        <datalist id="students"></datalist>
+      </div>
       <div class="stage isempty" id="stage">
         <video id="vid" playsinline muted preload="auto" class="hidden"></video>
         <canvas id="cv"></canvas>
         <div class="demo hidden" id="demo"></div>
+        <div class="sprog hidden" id="sprog"><div class="bar"><i id="spbar"></i></div><span id="sptxt"></span></div>
         <div class="empty" id="empty">
           <svg viewBox="0 0 300 170" aria-hidden="true"><rect x="8" y="8" width="284" height="154" fill="#1d3f8f" stroke="#fff" stroke-width="3"/><path d="M8 30h284M8 140h284M150 8v154M70 30v110M230 30v110M70 85h160" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/><circle cx="208" cy="60" r="9" fill="#a3e03b"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="110" cy="58" r="6" fill="#fff"/><path d="M110 64v26M110 72l14-8 10-10M110 72l-10 12M110 90l-8 18M110 90l9 17"/></g></svg>
           <p style="font-size:18px;font-weight:600">Grave um treino e receba a análise do professor.</p>
@@ -242,12 +263,6 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       <div class="clipbar hidden" id="clipbar"><div class="clips" id="clips"></div><label class="btn" for="fadd">+ Adicionar outro vídeo deste treino</label></div>
     </div>
     <div class="side">
-      <div class="panel">
-        <h3>Aula</h3>
-        <div class="row"><label class="f">Aluno<input class="sin" id="s_student" list="students" placeholder="Nome do aluno" autocomplete="off"></label><label class="f">Data da aula<input class="sin" id="s_date" type="date"></label></div>
-        <datalist id="students"></datalist>
-        <p class="small" style="margin:8px 0 0;opacity:.8">O nome fica salvo para as próximas aulas e vai no relatório.</p>
-      </div>
       <div class="panel" id="spanel">
         <h3 id="stitle">Como funciona</h3>
         <ol class="steps" id="steps">
@@ -255,7 +270,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
           <li><b>Espere</b> a IA assistir o vídeo: a análise começa sozinha.</li>
           <li><b>Veja</b> o relatório do professor e cada golpe em câmera lenta.</li>
         </ol>
-        <div id="prog" class="hidden" style="margin-top:6px"><div class="bar"><i id="pbar"></i></div><p class="small" id="ptxt" style="margin:6px 0 0"></p><button class="btn" id="bstop" style="margin-top:10px">Cancelar</button></div>
+        <div id="prog" class="hidden" style="margin-top:6px"><div class="bar"><i id="pbar"></i></div><p class="small" id="ptxt" style="margin:6px 0 0"></p><p class="wake">Deixe o app aberto e a tela ligada até terminar.</p><button class="btn" id="bstop" style="margin-top:10px">Cancelar</button></div>
         <p class="small" id="fname" style="margin:10px 0 0"></p>
         <div id="err" class="err hidden" style="margin-top:10px"></div>
         <details class="adj"><summary>Ajustes</summary>
@@ -415,7 +430,7 @@ function openClip(i){
   return new Promise((ok,no)=>{
     const c = clips[i]; cur = i; data = c.frames ? { fps:c.fps, frames:c.frames } : null;
     if (v.src === c.url){ renderClips(); draw(); ok(); return; }
-    v.onloadedmetadata = () => { c.dur = v.duration; $('bgo').disabled=false; $('bplay').disabled=false; sizeCanvas(); draw(); renderClips(); ok(); };
+    v.onloadedmetadata = () => { c.dur = v.duration; $('bgo').disabled=false; $('bplay').disabled=false; shapeStage(); sizeCanvas(); draw(); renderClips(); ok(); };
     v.onerror = () => no(new Error(`não consegui abrir o vídeo "${c.name}". Tente MP4 ou MOV gravado pelo celular`));
     v.src = c.url;
   });
@@ -440,6 +455,18 @@ $('fadd').onchange = e => { addFiles(e.target.files, false); e.target.value=''; 
 
 function seek(t){ return new Promise(r => { const h=()=>{ v.removeEventListener('seeked',h); r(); }; v.addEventListener('seeked',h); v.currentTime=t; }); }
 
+function setProg(pct,txt){ $('pbar').style.width=$('spbar').style.width=pct+'%'; $('ptxt').textContent=$('sptxt').textContent=txt; }
+let wakeLock=null;
+async function keepAwake(on){
+  try{ if(on){ if(navigator.wakeLock && !wakeLock){ wakeLock=await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{ wakeLock=null; }); } }
+       else if(wakeLock){ await wakeLock.release(); wakeLock=null; } }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && busy) keepAwake(true); });
+function shapeStage(){
+  const st=$('stage'), w=v.videoWidth, h=v.videoHeight;
+  if(!w||!h){ st.classList.remove('portrait'); st.style.removeProperty('--ar'); return; }
+  st.classList.toggle('portrait', h>w); st.style.setProperty('--ar', `${w}/${h}`);
+}
 function combine(){
   const fps = clips[0].fps, gap = Math.round(GAP*fps); let frames = [];
   clips.forEach((c,i)=>{ if (i) frames = frames.concat(new Array(gap).fill(null)); c.off = frames.length/fps; frames = frames.concat(c.frames); });
@@ -454,7 +481,8 @@ async function startAnalysis(redo){
   if (busy || !clips.length) return; busy=true;
   okMsg(); cancel=false; $('stitle').textContent='Analisando o seu treino';
   $('bgo').disabled=true; $('bstop').classList.remove('hidden'); $('prog').classList.remove('hidden'); $('steps').classList.add('hidden');
-  $('pbar').style.width='0%'; $('ptxt').textContent='Preparando o professor… (na primeira vez leva alguns segundos)';
+  setProg(0,'Preparando o professor… (na primeira vez leva alguns segundos)'); $('sprog').classList.remove('hidden');
+  await keepAwake(true);
   try{
     const fps = +$('fps').value;
     if (redo === true) clips.forEach(c=>c.frames=null);
@@ -474,7 +502,7 @@ async function startAnalysis(redo){
         const r = m.detectForVideo(v, tsBase + Math.round(k*1000/fps) + 1);
         if (r.landmarks && r.landmarks[0]) frames[k] = { lm: r.landmarks[0].map(p=>[p.x,p.y,p.visibility??1]), w: r.worldLandmarks[0].map(p=>[p.x,p.y,p.z]) };
         if (k%3===0){ draw(); const el=(performance.now()-t0)/1000, eta=el/(k+1)*(n-k-1);
-          $('pbar').style.width=(100*(k+1)/n)+'%'; $('ptxt').textContent=`${pre}${k<n*.35?'Encontrando o jogador':k<n*.7?'Medindo cada golpe':'Quase lá'}… ${Math.round(100*(k+1)/n)}% · cerca de ${Math.max(1,Math.ceil(eta))} s`; }
+          setProg(100*(k+1)/n, `${pre}${k<n*.35?'Encontrando o jogador':k<n*.7?'Medindo cada golpe':'Quase lá'}… ${Math.round(100*(k+1)/n)}% · cerca de ${Math.max(1,Math.ceil(eta))} s`); }
       }
       tsBase += Math.round(v.duration*1000)+5000;
       if (cancel){ $('ptxt').textContent='Análise interrompida.'; data=null; renderClips(); return; }
@@ -490,7 +518,7 @@ async function startAnalysis(redo){
     await openClip(0); hudKey=''; v.currentTime=0; render(); saveHist();
     $('res').classList.remove('hidden'); $('res').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){ console.error(e); fail('Falha ao analisar: '+(e && e.message || e)); }
-  finally{ busy=false; $('bgo').disabled=false; $('bstop').classList.add('hidden'); renderClips(); }
+  finally{ busy=false; $('bgo').disabled=false; $('bstop').classList.add('hidden'); $('sprog').classList.add('hidden'); keepAwake(false); renderClips(); }
 }
 $('bgo').onclick = () => startAnalysis(true);
 $('bstop').onclick = () => { cancel = true; };
@@ -765,7 +793,7 @@ function buildReport(){
   const good=Object.keys(tot).map(k=>[k,(ok[k]||0)/tot[k]]).filter(x=>x[1]>=.7).sort((a,b)=>b[1]-a[1]).slice(0,3);
   const best=st[S.best-1], worst=S.worst?st[S.worst-1]:null;
   const lvl=S.score>=75?'muito boa':S.score>=55?'boa, com ajustes claros':'em construção';
-  const say=`${nm?nm+', ':''}analisei ${S.n} golpes deste treino. A técnica está ${lvl} (nota média ${S.score}/100)${ori[0]?`, e a prioridade agora é <b>${esc(QL.MET[ori[0].m].l.toLowerCase())}</b> no ${ori[0].t.toLowerCase()}`:''}. Trabalhe as orientações abaixo, nesta ordem, e grave um novo treino em 1 a 2 semanas para compararmos.`;
+  const say=`${nm?nm+', ':''}analisei ${S.n} golpes deste treino. A técnica está ${lvl} (nota média ${S.score}/100)${ori[0]?`, e a prioridade agora é <b>${esc(QL.MET[ori[0].m].l.toLowerCase())}</b> no ${ori[0].t.toLowerCase()}`:''}. Trabalhe as orientações abaixo, nesta ordem, e grave um novo treino em 1 a 2 semanas para compararmos.`.replace(/^./,c=>c.toUpperCase());
   const drillFor=o=>((o.t==='Saque'&&DRILLS_S[o.m])||DRILLS[o.m]||[])[0];
   const rows=Object.entries(S.by).map(([t,b])=>`<tr><td><i class="dot" style="background:${HEX[t]}"></i>${t}</td><td class="num">${b.n}</td><td class="num">${Math.round(b.avg)} km/h</td><td class="num">${Math.round(b.max)} km/h</td><td class="num">${b.score}</td><td class="num">${b.cons!=null?b.cons+'%':'–'}</td></tr>`).join('');
   $('rdoc').innerHTML=`
@@ -872,7 +900,7 @@ function showDemo(){
     ['Saque',30.2,{speed:78,rot:110,elbow:165,knee:132,contactH:2.2,ext:.95,prep:.48}]];
   const strokes=E.map(([type,t,m,two],i)=>Object.assign({i:Math.round(t*fps),t,tb:t-(m.prep||.4),type,twoHand:!!two,side:0,m,n:i+1},QL.grade(type,m)));
   const speed=Array.from({length:dur*fps},(_,k)=>{ const t=k/fps; let s=5+2.5*Math.sin(k*.09)+1.5*Math.sin(k*.031+1); for(const x of strokes) s+=x.m.speed*Math.exp(-((t-x.t)**2)/(2*.12**2)); return Math.max(0,s); });
-  clips.forEach(c=>URL.revokeObjectURL(c.url)); clips=[]; cur=-1; v.pause(); v.removeAttribute('src'); v.classList.add('hidden'); renderClips();
+  clips.forEach(c=>URL.revokeObjectURL(c.url)); clips=[]; cur=-1; v.pause(); v.removeAttribute('src'); v.classList.add('hidden'); $('stage').classList.remove('portrait'); renderClips();
   res={hand:'R',fps,speed,strokes,summary:QL.summarize(strokes,dur,1),demo:true}; data=null;
   $('demo').innerHTML=ART.demoStage(); $('demo').classList.remove('hidden'); $('empty').classList.add('hidden'); $('stage').classList.remove('isempty'); $('pctl').classList.add('hidden');
   $('demobar').classList.remove('hidden'); $('res').classList.remove('hidden');
@@ -892,6 +920,22 @@ function route(){
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);
+/* ---------- app na tela inicial ---------- */
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+{
+  const IKEY='quadralab.inst.v1', standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const mobile=matchMedia('(pointer:coarse)').matches;
+  let dismissed=false; try{ dismissed=!!localStorage.getItem(IKEY); }catch(e){}
+  let deferred=null;
+  const show=t=>{ if(standalone||dismissed||!mobile) return; $('insttxt').innerHTML=t; $('inst').classList.remove('hidden'); };
+  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; $('instbtn').classList.remove('hidden'); show('<b>Use como app:</b> instale o Quadra Lab na tela inicial.'); });
+  if(ios) show('<b>Use como app:</b> no Safari, toque em <b>Compartilhar</b> <span aria-hidden="true">⬆️</span> e depois em <b>Adicionar à Tela de Início</b>.');
+  $('instbtn').onclick=async()=>{ if(!deferred) return; deferred.prompt(); await deferred.userChoice.catch(()=>{}); deferred=null; $('inst').classList.add('hidden'); };
+  $('instx').onclick=()=>{ $('inst').classList.add('hidden'); try{ localStorage.setItem(IKEY,'1'); }catch(e){} };
+  addEventListener('appinstalled',()=>$('inst').classList.add('hidden'));
+}
+
 /* ---------- alunos e data da aula ---------- */
 const SKEY='quadralab.students.v1';
 const pad2=x=>String(x).padStart(2,'0');
