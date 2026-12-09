@@ -585,6 +585,15 @@ v.addEventListener('ended', async () => {
 function sizeCanvas(){ const r=$('stage').getBoundingClientRect(), d=devicePixelRatio||1; cv.width=r.width*d; cv.height=r.height*d; ctx.setTransform(d,0,0,d,0,0); }
 new ResizeObserver(()=>{ sizeCanvas(); draw(); }).observe($('stage'));
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+
+/* linha da base: de um pé ao outro, verde com pelo menos 1 raquete, laranja abaixo */
+function paintBase(c,f,P,unit){
+  if(!res||!res.baseK||!f||!f.w) return;
+  const bv=Math.hypot(f.w[27][0]-f.w[28][0],f.w[27][2]-f.w[28][2])/res.baseK, A=P(f.lm[27]), B=P(f.lm[28]), col=bv>=1?'#a3e03b':'#ff7a59';
+  c.save(); c.strokeStyle=col; c.lineWidth=5*unit; c.setLineDash([10*unit,6*unit]); c.beginPath(); c.moveTo(...A); c.lineTo(...B); c.stroke(); c.setLineDash([]);
+  const txt=`base ${bv.toFixed(1).replace('.',',')} raquete`; c.font=`700 ${Math.round(15*unit)}px "Barlow Condensed",sans-serif`; const w=c.measureText(txt).width+12*unit, x=(A[0]+B[0])/2-w/2, y=Math.max(A[1],B[1])+10*unit;
+  c.fillStyle='rgba(6,16,42,.8)'; c.fillRect(x,y,w,22*unit); c.fillStyle=col; c.fillText(txt,x+6*unit,y+16*unit); c.restore();
+}
 function draw(){
   const r=$('stage').getBoundingClientRect(); ctx.clearRect(0,0,r.width,r.height);
   if (!data || !v.videoWidth) return;
@@ -597,6 +606,7 @@ function draw(){
   ctx.lineCap='round';
   for (const [a,b] of BONES){ const on=dom.includes(a)&&dom.includes(b); ctx.strokeStyle=on?'#a3e03b':'rgba(255,255,255,.9)'; ctx.lineWidth=on?5:3; ctx.beginPath(); ctx.moveTo(...P(f.lm[a])); ctx.lineTo(...P(f.lm[b])); ctx.stroke(); }
   ctx.fillStyle='#fff'; for (const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){ const [x,y]=P(f.lm[i]); ctx.beginPath(); ctx.arc(x,y,i===0?6:3.5,0,7); ctx.fill(); }
+  paintBase(ctx,f,P,1);
   if (res){ const st=res.strokes.find(x=>(x.clip??0)===cur&&Math.abs((x.tl??x.t)-v.currentTime)<0.35); if(st){ ctx.font='700 22px "Barlow Condensed",sans-serif'; const txt=`#${st.n} ${st.type}${st.twoHand?' 2 mãos':''} · nota ${st.score}`; const w=ctx.measureText(txt).width+20; ctx.fillStyle='rgba(8,16,32,.72)'; ctx.fillRect(12,12,w,34); ctx.fillStyle=HEX[st.type]; ctx.fillText(txt,22,37); } }
 }
 function loop(){ if (stopAt!=null && v.currentTime>=stopAt){ v.pause(); stopAt=null; } draw(); moveHead(); if(!v.paused) requestAnimationFrame(loop); }
@@ -611,8 +621,9 @@ $('bprev').onclick=()=>playStroke(Math.max(0,sel-1));
 $('bnext').onclick=()=>playStroke(Math.min(res.strokes.length-1,sel+1));
 
 /* ---------- resultados ---------- */
-const fmt = (k,val) => val==null||!isFinite(val) ? '–' : k==='contactH'||k==='finish' ? QL.heightLabel(val) : k==='ext' ? Math.round(val*100)+'%' : k==='prep' ? val.toFixed(2)+' s' : Math.round(val)+'°';
-const refTxt = (k,r) => !r ? '–' : k==='contactH'||k==='finish' ? `${QL.heightLabel(r[0])} → ${QL.heightLabel(Math.min(r[1],2))}` : k==='ext' ? `${Math.round(r[0]*100)}–100%` : k==='prep' ? `${r[0]}–${r[1]} s` : `${r[0]}–${Math.min(r[1],180)}°`;
+const rqTxt = v => `${v.toFixed(1).replace('.',',')} raquete${v>=1.95?'s':''}`;
+const fmt = (k,val) => val==null||!isFinite(val) ? '–' : k==='base' ? rqTxt(val) : k==='baseHold' ? Math.round(val)+'% do tempo' : k==='contactH'||k==='finish' ? QL.heightLabel(val) : k==='ext' ? Math.round(val*100)+'%' : k==='prep' ? val.toFixed(2)+' s' : Math.round(val)+'°';
+const refTxt = (k,r) => !r ? '–' : k==='base' ? `pelo menos ${rqTxt(r[0])}` : k==='baseHold' ? `pelo menos ${r[0]}% do tempo` : k==='contactH'||k==='finish' ? `${QL.heightLabel(r[0])} → ${QL.heightLabel(Math.min(r[1],2))}` : k==='ext' ? `${Math.round(r[0]*100)}–100%` : k==='prep' ? `${r[0]}–${r[1]} s` : `${r[0]}–${Math.min(r[1],180)}°`;
 
 function render(){
   const S=res.summary; $('bvsum').classList.toggle('hidden',!canMedia());
@@ -717,6 +728,7 @@ function paintPose(c,C,t,x,y,w,h,unit){
   for(let j=Math.max(1,k-12);j<=k;j++){ const a1=fr[j-1], b1=fr[j]; if(!a1||!b1) continue; c.strokeStyle=`rgba(217,245,58,${(j-k+13)/13})`; c.lineWidth=4*unit; c.beginPath(); c.moveTo(...P(a1.lm[wi])); c.lineTo(...P(b1.lm[wi])); c.stroke(); }
   for(const [p,q] of BONES){ const on=dom.includes(p)&&dom.includes(q); c.strokeStyle=on?LIME:'rgba(255,255,255,.92)'; c.lineWidth=(on?6:3.5)*unit; c.beginPath(); c.moveTo(...P(f.lm[p])); c.lineTo(...P(f.lm[q])); c.stroke(); }
   c.fillStyle='#fff'; for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){ const [px,py]=P(f.lm[i]); c.beginPath(); c.arc(px,py,(i===0?6:3.5)*unit,0,7); c.fill(); }
+  paintBase(c,f,P,unit);
 }
 // vídeo escondido para tirar quadros sem mexer no player principal
 const shotV=document.createElement('video'); shotV.muted=true; shotV.playsInline=true; shotV.setAttribute('playsinline',''); shotV.preload='auto'; shotV.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
@@ -774,7 +786,7 @@ function strokeSeg(st,caption,head){
     const step=()=>{ const now=performance.now();
       if(vCancel){ vv.pause(); ok(); return; }
       if(frozen){ if(now-frozen.at>=frozen.ms){ frozen=null; vv.play().catch(()=>{}); } }
-      else if(fi<frz.length&&vv.currentTime>=frz[fi].t){ vv.pause(); frozen={at:now,ms:frz[fi].ms,label:frz[fi].label}; fi++; }
+      else if(fi<frz.length&&vv.currentTime>=frz[fi].t-0.02){ vv.pause(); vv.currentTime=frz[fi].t; frozen={at:now,ms:frz[fi].ms,label:frz[fi].label}; fi++; }
       paint(); p(Math.min(1,(now-st0)/ms));
       if(!frozen&&(vv.currentTime>=t1||vv.ended||now-st0>ms+4000)){ vv.pause(); ok(); return; }
       requestAnimationFrame(step); };
@@ -919,6 +931,8 @@ function renderCompare(){
 
 /* ---------- treinos ---------- */
 const DRILLS={
+  base:[['Raquete no chão','Coloque uma raquete no chão entre os pés na posição de golpe: cada pé numa ponta dela. Bata bolas alimentadas mantendo essa distância.','4 × 8','Uma raquete entre os pés']],
+  baseHold:[['Deslocamento com base aberta','O parceiro alimenta bolas para os dois lados. Do split step até a recuperação, mantenha os pés a uma raquete de distância o tempo todo.','4 × 6 bolas','Base aberta do split step ao fim']],
   rot:[['Sombra com giro de ombros','Sem bola, prepare o forehand e pare: o ombro da frente deve apontar para a bola e as costas ficam quase viradas para a rede. Segure 2 s e bata.','3 × 10 de cada lado','Ombro aponta, raquete vai junto'],['Bate-bola com pausa na preparação','Com o parceiro jogando devagar, faça a preparação completa assim que a bola sair da raquete dele.','10 min','Prepara cedo, gira inteiro']],
   xfac:[['Rotação com elástico','Elástico preso na altura do peito; quadril parado de frente, gire só o tronco puxando o elástico.','3 × 12 de cada lado','Quadril segura, tronco gira'],['Arremesso de medicine ball','Bola de 2–3 kg, arremesso lateral na parede imitando o forehand e o backhand.','3 × 8 de cada lado','Solta a mola de baixo para cima']],
   elbow:[['Contato à frente com cone','Coloque um cone um passo à frente do pé da frente. Bata a bola alimentada na mão ao lado do cone, com o braço confortavelmente estendido.','4 × 10','Bola longe do corpo, na frente']],
@@ -1062,6 +1076,8 @@ $('rshare').onclick=async()=>{ try{ const f=await makePdf();
 
 /* ---------- explicações das medidas ---------- */
 const EXPL={
+  base:['A distância entre os pés no momento do contato, medida em raquetes (uma linha de um pé ao outro). Com pelo menos uma raquete de distância o corpo fica estável e transfere o peso para a bola.','Abra os pés uma raquete na hora de bater.'],
+  baseHold:['Por quanto tempo os pés ficam a pelo menos uma raquete de distância, do split step até a finalização depois do contato. Base sustentada dá equilíbrio durante todo o golpe, não só no contato.','Mantenha a base aberta do split step até depois do contato.'],
   rot:['Quanto os ombros giram do começo da preparação até o fim do golpe. É o motor do golpe: o giro do tronco gera a maior parte da força, não o braço.','Prepare cedo levando o ombro da frente até apontar para a bola.'],
   xfac:['A diferença entre o giro dos ombros e o do quadril na preparação. O tronco gira mais que o quadril, como uma mola que se carrega e depois solta.','Na preparação, segure o quadril um pouco e gire mais o tronco.'],
   elbow:['O ângulo do cotovelo no momento em que a raquete encontra a bola. Braço muito dobrado indica bola colada ao corpo; no saque, o braço deve estar quase reto.','Encontre a bola um pouco longe do corpo e à frente.'],

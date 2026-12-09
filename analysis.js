@@ -69,13 +69,15 @@
     ext: { l: 'Extensão do braço', u: '%', tol: 0.2 },
     finish: { l: 'Altura da terminação', u: '', tol: 0.5 },
     lean: { l: 'Inclinação do tronco', u: '°', tol: 12 },
-    prep: { l: 'Tempo de aceleração', u: 's', tol: 0.25 }
+    prep: { l: 'Tempo de aceleração', u: 's', tol: 0.25 },
+    base: { l: 'Base no contato', u: 'rq', tol: 0.4 },
+    baseHold: { l: 'Base sustentada', u: '%', tol: 45 }
   };
   const REF = {
-    Forehand: { rot: [70, 220], xfac: [15, 70], elbow: [100, 178], knee: [105, 155], contactH: [0.15, 1.05], ext: [0.72, 1.01], finish: [0.9, 3.5], lean: [0, 22], prep: [0.15, 0.6] },
-    Backhand: { rot: [60, 220], xfac: [10, 70], elbow: [105, 181], knee: [105, 155], contactH: [0.1, 1.05], ext: [0.7, 1.01], finish: [0.8, 3.5], lean: [0, 22], prep: [0.15, 0.6] },
+    Forehand: { base: [1.0, 2.6], baseHold: [70, 100], rot: [70, 220], xfac: [15, 70], elbow: [100, 178], knee: [105, 155], contactH: [0.15, 1.05], ext: [0.72, 1.01], finish: [0.9, 3.5], lean: [0, 22], prep: [0.15, 0.6] },
+    Backhand: { base: [1.0, 2.6], baseHold: [70, 100], rot: [60, 220], xfac: [10, 70], elbow: [105, 181], knee: [105, 155], contactH: [0.1, 1.05], ext: [0.7, 1.01], finish: [0.8, 3.5], lean: [0, 22], prep: [0.15, 0.6] },
     Saque: { rot: [50, 260], knee: [95, 145], elbow: [145, 181], contactH: [1.8, 4.5], ext: [0.85, 1.01], prep: [0.2, 0.8] },
-    Voleio: { rot: [0, 80], knee: [105, 160], elbow: [90, 170], contactH: [0.2, 1.4], ext: [0.6, 1.01], lean: [0, 25] }
+    Voleio: { base: [0.9, 2.6], rot: [0, 80], knee: [105, 160], elbow: [90, 170], contactH: [0.2, 1.4], ext: [0.6, 1.01], lean: [0, 25] }
   };
   const TIP = {
     rot: { lo: 'Gire mais os ombros na preparação: leve o ombro da frente até apontar para a bola. A rotação é o motor do golpe.', hi: 'Rotação exagerada: controle o giro para não atrasar a recuperação.', hiV: 'No voleio, encurte o movimento: bloqueie a bola com giro curto, sem "swing".' },
@@ -86,6 +88,8 @@
     ext: { lo: 'Você bateu com a bola colada ao corpo: posicione-se mais longe e encontre a bola à frente.', hi: '' },
     finish: { lo: 'Terminação curta: complete o golpe passando a raquete por cima do ombro oposto.', hi: '' },
     lean: { lo: '', hi: 'Tronco muito inclinado no contato: mantenha a cabeça e o tronco estáveis para equilíbrio.' },
+    base: { lo: 'Base estreita no contato: abra os pés pelo menos uma raquete de distância (uma linha de um pé ao outro).', hi: 'Base larga demais: encurte um pouco para conseguir girar e recuperar.' },
+    baseHold: { lo: 'Sustente a base aberta (uma raquete entre os pés) durante todo o deslocamento: do split step até depois do contato.', hi: '' },
     prep: { lo: 'Aceleração muito curta/brusca: prepare antes e acelere de forma contínua.', hi: 'Preparação atrasada ou lenta: comece a preparar assim que identificar o lado da bola.' }
   };
   function tipFor(type, k, dir) {
@@ -157,6 +161,11 @@
     if (!hand || hand === 'auto') hand = pct(sR, 0.97) >= pct(sL, 0.97) ? 'R' : 'L';
     const D = hand === 'R' ? { w: I.rw, e: I.re, s: I.rs, h: I.rh, ow: I.lw, oh: I.lh, os: I.ls } : { w: I.lw, e: I.le, s: I.ls, h: I.lh, ow: I.rw, oh: I.rh, os: I.rs };
     const s = hand === 'R' ? sR : sL;
+    // base: distância entre os tornozelos em "raquetes" (68,6 cm), usando a perna do próprio jogador como régua
+    const legs = []; W.forEach(f => { if (f) legs.push((len(sub(f[I.lh], f[I.lk])) + len(sub(f[I.lk], f[I.la])) + len(sub(f[I.rh], f[I.rk])) + len(sub(f[I.rk], f[I.ra]))) / 2); });
+    legs.sort((a, b) => a - b);
+    const leg = legs.length ? legs[legs.length >> 1] : 0.86, H_ = opts.height || 1.75, baseK = leg * 0.686 / (0.49 * H_);
+    const baseAt = i => { const f = W[i]; return f ? Math.hypot(f[I.la][0] - f[I.ra][0], f[I.la][2] - f[I.ra][2]) / baseK : null; };
     const at = (i) => W[Math.max(0, Math.min(W.length - 1, i))];
     const hgt = (f, idx) => { const hip = mid(f[I.lh], f[I.rh])[1], sh = mid(f[I.ls], f[I.rs])[1]; return (hip - f[idx][1]) / ((hip - sh) || 1e-6); };
     const range = (a, b) => { const r = []; for (let i = Math.max(0, a); i <= Math.min(W.length - 1, b); i++) if (W[i]) r.push(i); return r; };
@@ -196,6 +205,12 @@
       // contato = momento de maior velocidade do punho antes da terminação
       let c = -1; for (let i = Math.max(1, e.from != null ? Math.max(e.from + F(0.15), e.f - F(1.0)) : e.f - F(0.7)); i <= e.f - (e.low ? 0 : F(0.05)); i++) if (W[i] && (c < 0 || vel[i] > vel[c])) c = i;
       if (c < 0 || !W[c]) continue;
+      // contato: entre o ponto mais baixo do punho e o pico de velocidade (o punho ainda acelera depois da batida)
+      let lo = -1; for (let i = Math.max(0, (e.from != null ? e.from : e.f - F(0.9))); i <= c; i++) if (H[i] != null && (lo < 0 || H[i] < H[lo])) lo = i;
+      if (lo >= 0 && !e.low) c = Math.round((lo + c) / 2);
+      if (!W[c]) continue;
+      // terminação: quando o punho chega a 90% da altura final (antes ficava no ponto mais alto, um pouco depois)
+      let fin = e.f; if (lo >= 0 && H[e.f] != null) { const th = H[lo] + 0.9 * (H[e.f] - H[lo]); for (let i = c; i <= e.f; i++) if (H[i] != null && H[i] >= th) { fin = i; break; } }
       const f = W[c];
       const side = e.low ? e.dir : P[e.f];
       const highest = Math.max(...range(c - F(0.3), c + F(0.1)).map(i => hgt(W[i], D.w)));
@@ -223,16 +238,19 @@
         ext: len(sub(f[D.w], f[D.s])) / (upper || 1),
         finish: Math.max(...range(c, c + F(0.7)).map(i => hgt(W[i], D.w))),
         lean: deg(Math.acos(Math.min(1, Math.abs(torso[1]) / (len(torso) || 1)))),
-        prep: (c - b) / fps
+        prep: (c - b) / fps,
+        base: baseAt(c),
+        baseHold: (() => { const r = range(c - F(1.0), fin).map(baseAt).filter(x => x != null); return r.length ? 100 * r.filter(x => x >= 1).length / r.length : null; })()
       };
+      if (type === 'Saque') { m.base = null; m.baseHold = null; }
       // medidas que a câmera não enxerga direito ficam de fora (melhor não dizer nada do que dizer errado)
       m.prep = null;   // tempo de preparação: não dá para medir com confiança só pela pose
       if (fv.view === 'costas' && type === 'Forehand') { m.elbow = null; m.ext = null; m.contactH = null; }   // de costas, o corpo esconde o braço no contato do forehand
       const { status, tips, score } = grade(type, m);
-      strokes.push({ i: c, t: c / fps, tb: b / fps, tf: e.f / fps, type, twoHand, side, m, status, tips, score });
+      strokes.push({ i: c, t: c / fps, tb: b / fps, tf: fin / fps, type, twoHand, side, m, status, tips, score });
     }
     strokes.forEach((x, n) => x.n = n + 1);
-    return { hand, view: fv.view, fps, speed: s.map(v => v == null ? null : v * 3.6), strokes, summary: summarize(strokes, data.frames.length / fps, data.frames.filter(Boolean).length / data.frames.length) };
+    return { hand, view: fv.view, baseK, fps, speed: s.map(v => v == null ? null : v * 3.6), strokes, summary: summarize(strokes, data.frames.length / fps, data.frames.filter(Boolean).length / data.frames.length) };
   }
 
   function summarize(strokes, dur, coverage) {

@@ -27,6 +27,10 @@
   const frame = (inner, vb = '0 0 120 140') => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="0" y="0" width="100%" height="100%" rx="10" fill="${BLUE}"/>${inner}</svg>`;
 
   const METRIC = {
+    base() { const j = base(); j.la = [30, 130]; j.ra = [90, 130]; j.lk = [40, 102]; j.rk = [80, 102];
+      return frame(figure(j, ['lh', 'lk', 'la', 'rh', 'rk', 'ra']) + `<line x1="30" x2="90" y1="136" y2="136" stroke="${BALL}" stroke-width="4" stroke-linecap="round"/>` + txt(60, 128, '1 raquete', 9, BALL)); },
+    baseHold() { const j = base(); j.la = [32, 130]; j.ra = [88, 130]; j.lk = [42, 102]; j.rk = [78, 102];
+      return frame(figure(j, ['la', 'ra']) + `<line x1="32" x2="88" y1="136" y2="136" stroke="${BALL}" stroke-width="4" stroke-linecap="round"/>` + txt(60, 16, 'split step → fim', 9, BALL)); },
     elbow() { const j = base(); return frame(figure(j, ['rs', 're', 'rw']) + arc(86, 46, 11, 200, 390) + racket(102, 54, -20, .8) + txt(92, 72, 'ângulo', 9, BALL)); },
     knee() { const j = base(); j.lh = [52, 76]; j.rh = [68, 76]; j.lk = [40, 100]; j.rk = [80, 100]; j.la = [44, 130]; j.ra = [78, 130]; j.ls = [48, 38]; j.rs = [72, 38]; j.h = [60, 24]; j.le = [40, 56]; j.re = [86, 52]; j.lw = [36, 72]; j.rw = [102, 60];
       return frame(figure(j, ['lh', 'lk', 'la', 'rh', 'rk', 'ra']) + arc(40, 100, 9, 250, 450) + arc(80, 100, 9, 90, 290) + txt(60, 112, 'flexão', 9, BALL)); },
