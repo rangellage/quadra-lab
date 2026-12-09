@@ -181,11 +181,20 @@
     cand.sort((a, b) => b.sc - a.sc);
     const ev = []; for (const c of cand) if (ev.every(e => Math.abs(e.f - c.f) >= F(0.9))) ev.push(c);
     ev.sort((a, b) => a.f - b.f);
+    // preparação alta (backhand de uma mão leva a raquete por cima do ombro oposto; forehand com laço alto, o contrário)
+    // parece uma terminação do lado oposto. Duas "terminações" de lados opostos a menos de 1,8 s = preparação + golpe.
+    const sideOf = e => e.low ? e.dir : P[e.f];
+    const ev2 = [];
+    for (const e of ev) {
+      const prev = ev2[ev2.length - 1];
+      if (prev && !prev.merged && Math.sign(sideOf(prev)) !== Math.sign(sideOf(e)) && e.f - prev.f <= F(1.8)) { ev2.pop(); e.from = prev.f; e.merged = true; }
+      ev2.push(e);
+    }
 
     const strokes = [];
-    for (const e of ev) {
+    for (const e of ev2) {
       // contato = momento de maior velocidade do punho antes da terminação
-      let c = -1; for (let i = Math.max(1, e.f - F(0.7)); i <= e.f - (e.low ? 0 : F(0.05)); i++) if (W[i] && (c < 0 || vel[i] > vel[c])) c = i;
+      let c = -1; for (let i = Math.max(1, e.from != null ? Math.max(e.from + F(0.15), e.f - F(1.0)) : e.f - F(0.7)); i <= e.f - (e.low ? 0 : F(0.05)); i++) if (W[i] && (c < 0 || vel[i] > vel[c])) c = i;
       if (c < 0 || !W[c]) continue;
       const f = W[c];
       const side = e.low ? e.dir : P[e.f];
