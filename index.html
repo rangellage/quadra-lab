@@ -190,12 +190,19 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .doc section{padding:18px 26px;border-bottom:1px solid #e3e8f2}
 .doc h2{font:italic 800 22px/1.1 Barlow,sans-serif;margin:0 0 10px;color:#0f2a66}
 .doc .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media(max-width:600px){.doc .kp{grid-template-columns:repeat(2,minmax(0,1fr))}.doc section,.doc .dh{padding:16px}}
+@media(max-width:600px){.doc:not(.pdfmode) .kp{grid-template-columns:repeat(2,minmax(0,1fr))}.doc:not(.pdfmode) section,.doc:not(.pdfmode) .dh{padding:16px}}
 .doc .kp div{background:#f1f5fb;border-radius:8px;padding:10px}.doc .kp b{display:block;font:italic 800 28px/1 Barlow,sans-serif;color:#0f2a66}.doc .kp span{font-size:13px;color:#53627f}
 .doc .say{border-left:4px solid #a3e03b;padding:4px 0 4px 14px;font-size:16px;margin:0}
 .doc .ori{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px dashed #d9e1ef;break-inside:avoid}
 .doc .ori:first-of-type{border-top:0}
 .doc .ori svg{width:96px;height:auto;display:block;border-radius:8px}
+.vstage canvas,.vstage video{width:100%;max-height:62vh;object-fit:contain;display:block;border-radius:10px;background:#000}
+.vbar{margin-top:10px;background:var(--line)}.vbtn{color:var(--ink)!important;border-color:var(--line)!important;background:var(--card)!important}
+.doc .shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.doc figure.shot{margin:0}.doc figure.shot img,.doc figure.shot .ph{width:100%;display:block;border-radius:8px;background:#0a1f4f}.doc figure.shot .ph{aspect-ratio:3/4}
+.doc figure.shot figcaption{font-size:12px;color:#53627f;margin-top:4px;line-height:1.25}
+.doc .ori.has-shot{grid-template-columns:96px minmax(0,1fr) 140px}
+@media(max-width:600px){.doc:not(.pdfmode) .shots{grid-template-columns:repeat(2,minmax(0,1fr))}.doc:not(.pdfmode) .ori.has-shot{grid-template-columns:96px minmax(0,1fr)}.doc:not(.pdfmode) .ori.has-shot figure{grid-column:2;max-width:170px}}
 .doc .ori h3{margin:0 0 4px;font-size:19px;color:#0b1a3d}.doc .ori p{margin:3px 0}
 .doc .num1{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#a3e03b;color:#0b1a3d;font-weight:800;margin-right:6px;font-size:14px}
 .doc .lab{font-size:12px;font-weight:700;color:#53627f;text-transform:none}
@@ -206,7 +213,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .doc.pdfmode .kp{grid-template-columns:repeat(4,minmax(0,1fr))}.doc.pdfmode section,.doc.pdfmode .dh{padding:18px 26px}
 @media print{body>*:not(#rep){display:none!important}.rep{position:static;overflow:visible;background:#fff;padding:0}.noprint{display:none!important}.doc{box-shadow:none;margin:0;max-width:none;border-radius:0}.doc .dh,.doc .kp div,.doc .num1{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:0;background:#fff}@page{margin:12mm}}
 .btnd{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
-@media(max-width:480px){.mrow .mv{font-size:14px;text-align:right;max-width:7.5em;white-space:normal;line-height:1.15}.doc .dh{flex-wrap:nowrap;align-items:flex-start}.doc .dh h1{font-size:23px}.doc .dh .plogo{width:70px;flex:none}.repbar .rname input{width:150px}}
+@media(max-width:480px){.mrow .mv{font-size:14px;text-align:right;max-width:7.5em;white-space:normal;line-height:1.15}.doc:not(.pdfmode) .dh{flex-wrap:nowrap;align-items:flex-start}.doc:not(.pdfmode) .dh h1{font-size:23px}.doc:not(.pdfmode) .dh .plogo{width:70px;flex:none}.repbar .rname input{width:150px}}
 .doc.pdfmode .dh{flex-wrap:wrap;align-items:center}.doc.pdfmode .dh h1{font-size:30px}.doc.pdfmode .dh .plogo{width:120px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
@@ -244,8 +251,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       <div class="hud hidden" id="hud" aria-live="polite">
         <div class="hc"><small>golpes</small><b id="h_n">0</b></div>
         <div class="hc"><small>forehand / backhand</small><b><span id="h_fh">0</span> / <span id="h_bh">0</span></b><em id="h_sv"></em></div>
-        <div class="hc"><small>último golpe</small><b id="h_sp">–</b><em id="h_ty">km/h no punho</em></div>
-        <div class="hc wide"><small>velocidade golpe a golpe</small><div class="hbars" id="h_bars"></div></div>
+        <div class="hc"><small>último golpe</small><b id="h_sp">–</b><em id="h_ty">nota técnica</em></div>
+        <div class="hc wide"><small>nota golpe a golpe</small><div class="hbars" id="h_bars"></div></div>
         <div class="hc wide"><small>sequência</small><div class="hseq" id="h_seq"></div></div>
       </div>
       <input id="fcam" type="file" accept="video/*" capture="environment" class="hidden">
@@ -300,7 +307,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <h2 id="rtitle">Resultado da sessão</h2>
   <div class="tiles" id="tiles"></div>
   <button class="btn pri big repbtn" id="brep1">📄 Gerar relatório do aluno</button>
-  <div class="fig"><svg id="chart" role="img" aria-label="Velocidade do punho ao longo do vídeo"></svg></div>
+  <button class="btn big repbtn vbtn" id="bvsum">🎬 Vídeo resumo do treino</button>
+  <div class="fig"><svg id="chart" role="img" aria-label="Nota técnica de cada golpe ao longo do vídeo"></svg></div>
   <div class="legend"><span><i class="dot" style="background:var(--fh)"></i>Forehand</span><span><i class="dot" style="background:var(--bh)"></i>Backhand</span><span><i class="dot" style="background:var(--sv)"></i>Saque</span><span><i class="dot" style="background:var(--vo)"></i>Voleio</span><span>Toque numa bolinha para ver o golpe.</span></div>
   <div class="cols">
     <div class="card report" id="report"></div>
@@ -313,7 +321,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </div></section>
 
 <section class="band"><div class="wrap">
-  <p class="note">As medidas vêm de uma IA de pose (MediaPipe) aplicada a um vídeo 2D, então são estimativas: velocidade é a do punho (não da raquete nem da bola) e as faixas de referência são aproximadas. O vídeo é processado no próprio aparelho e não sai dele.</p>
+  <p class="note">As medidas vêm de uma IA de pose (MediaPipe) aplicada a um vídeo 2D, então são estimativas: o app reconhece forehand e backhand pela terminação do golpe e só avalia o que a câmera enxerga (de costas, o contato do forehand fica escondido pelo corpo). Ele não mede a velocidade da bola, e as faixas de referência são aproximadas. O vídeo é processado no próprio aparelho e não sai dele.</p>
   <div class="foot"><span>Desenvolvido em parceria com</span><i class="plogo" data-logo></i></div>
 </div></section>
 </main>
@@ -336,11 +344,11 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </main>
 
 <main class="view" id="v-evolucao">
-<section class="band phead"><div class="wrap"><h2 id="etitle">Sua evolução</h2><p id="esub">Cada sessão analisada entra aqui. Compare a nota técnica e a velocidade ao longo das semanas.</p></div></section>
+<section class="band phead"><div class="wrap"><h2 id="etitle">Sua evolução</h2><p id="esub">Cada sessão analisada entra aqui. Compare a nota técnica de cada golpe ao longo das semanas.</p></div></section>
 <section class="band"><div class="wrap">
   <div class="row efilt hidden" id="efilt" style="margin-bottom:12px"><label class="rname">Aluno <select id="estu"></select></label></div>
-  <div class="fig" style="height:260px"><svg id="echart" role="img" aria-label="Nota técnica e velocidade por sessão"></svg></div>
-  <div class="legend"><span><i class="dot" style="background:var(--clay)"></i>Nota técnica (0–100)</span><span><i class="dot" style="background:var(--fh)"></i>Forehand km/h</span><span><i class="dot" style="background:var(--bh)"></i>Backhand km/h</span><span><i class="dot" style="background:var(--sv)"></i>Saque km/h</span></div>
+  <div class="fig" style="height:260px"><svg id="echart" role="img" aria-label="Nota técnica por sessão"></svg></div>
+  <div class="legend"><span><i class="dot" style="background:var(--clay)"></i>Nota técnica (0–100)</span><span><i class="dot" style="background:var(--fh)"></i>Forehand (nota)</span><span><i class="dot" style="background:var(--bh)"></i>Backhand (nota)</span><span><i class="dot" style="background:var(--sv)"></i>Saque (nota)</span></div>
   <div class="card" id="ecompare" style="margin-top:18px"></div>
   <h2 style="margin:26px 0 10px">Sessões</h2>
   <div class="card hist" id="hist"></div>
@@ -371,10 +379,19 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <div class="repbar noprint">
     <button class="btnd" id="rclose">← Voltar</button>
     <label class="rname">Aluno <input id="rstudent" placeholder="Nome do aluno" autocomplete="off"></label>
-    <div class="row" style="margin-left:auto"><button class="btn pri" id="rpdf" style="color:#0b1a3d">Salvar PDF</button><button class="btnd" id="rshare">Enviar PDF</button></div>
+    <div class="row" style="margin-left:auto"><button class="btn pri" id="rpdf" style="color:#0b1a3d">Salvar PDF</button><button class="btnd" id="rshare">Enviar PDF</button><button class="btnd vbtn" id="rvid">🎬 Vídeo resumo</button></div>
     <span class="small" id="rmsg" style="flex-basis:100%;color:var(--mute)"></span>
   </div>
   <article class="doc" id="rdoc"></article>
+</div>
+<div class="modal hidden" id="vdlg" role="dialog" aria-modal="true" aria-labelledby="vtitle">
+  <div class="mbox vbox"><button class="mclose" id="vclose" aria-label="Fechar">✕</button>
+    <h3 id="vtitle" style="margin:0 34px 10px 0">Vídeo</h3>
+    <div id="vstage" class="vstage"></div>
+    <div class="bar vbar" id="vbarw"><i id="vbar"></i></div>
+    <p class="small" id="vmsg" style="margin:8px 0 0"></p>
+    <div class="row hidden" id="vact" style="margin-top:12px"><button class="btn pri" id="vshare" style="color:#0b1a3d">Enviar vídeo</button><button class="btnd" id="vsave">Salvar vídeo</button></div>
+  </div>
 </div>
 <div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
   <div class="mbox"><button class="mclose" id="mclose" aria-label="Fechar">✕</button><div id="mbody"></div></div>
@@ -580,7 +597,7 @@ function draw(){
   ctx.lineCap='round';
   for (const [a,b] of BONES){ const on=dom.includes(a)&&dom.includes(b); ctx.strokeStyle=on?'#a3e03b':'rgba(255,255,255,.9)'; ctx.lineWidth=on?5:3; ctx.beginPath(); ctx.moveTo(...P(f.lm[a])); ctx.lineTo(...P(f.lm[b])); ctx.stroke(); }
   ctx.fillStyle='#fff'; for (const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){ const [x,y]=P(f.lm[i]); ctx.beginPath(); ctx.arc(x,y,i===0?6:3.5,0,7); ctx.fill(); }
-  if (res){ const st=res.strokes.find(x=>(x.clip??0)===cur&&Math.abs((x.tl??x.t)-v.currentTime)<0.35); if(st){ ctx.font='700 22px "Barlow Condensed",sans-serif'; const txt=`#${st.n} ${st.type}${st.twoHand?' 2 mãos':''} · ${Math.round(st.m.speed)} km/h`; const w=ctx.measureText(txt).width+20; ctx.fillStyle='rgba(8,16,32,.72)'; ctx.fillRect(12,12,w,34); ctx.fillStyle=HEX[st.type]; ctx.fillText(txt,22,37); } }
+  if (res){ const st=res.strokes.find(x=>(x.clip??0)===cur&&Math.abs((x.tl??x.t)-v.currentTime)<0.35); if(st){ ctx.font='700 22px "Barlow Condensed",sans-serif'; const txt=`#${st.n} ${st.type}${st.twoHand?' 2 mãos':''} · nota ${st.score}`; const w=ctx.measureText(txt).width+20; ctx.fillStyle='rgba(8,16,32,.72)'; ctx.fillRect(12,12,w,34); ctx.fillStyle=HEX[st.type]; ctx.fillText(txt,22,37); } }
 }
 function loop(){ if (stopAt!=null && v.currentTime>=stopAt){ v.pause(); stopAt=null; } draw(); moveHead(); if(!v.paused) requestAnimationFrame(loop); }
 v.addEventListener('play',()=>{ $('bplay').textContent='❚❚ Pausar'; requestAnimationFrame(loop); });
@@ -598,10 +615,10 @@ const fmt = (k,val) => val==null||!isFinite(val) ? '–' : k==='contactH'||k==='
 const refTxt = (k,r) => !r ? '–' : k==='contactH'||k==='finish' ? `${QL.heightLabel(r[0])} → ${QL.heightLabel(Math.min(r[1],2))}` : k==='ext' ? `${Math.round(r[0]*100)}–100%` : k==='prep' ? `${r[0]}–${r[1]} s` : `${r[0]}–${Math.min(r[1],180)}°`;
 
 function render(){
-  const S=res.summary;
+  const S=res.summary; $('bvsum').classList.toggle('hidden',!canMedia());
   $('rtitle').textContent = S.n ? `${S.n} golpes em ${Math.round(S.dur)} s` : 'Nenhum golpe encontrado';
   $('tiles').innerHTML = [
-    [S.n,'golpes detectados'], [Math.round(S.max)+'<small style="font-size:.5em"> km/h</small>','punho mais rápido'],
+    [S.n,'golpes detectados'], [`${(t=>res.strokes.filter(x=>x.type===t).length)('Forehand')} / ${(t=>res.strokes.filter(x=>x.type===t).length)('Backhand')}`,'forehands / backhands'],
     [S.n?S.score:'–','nota técnica média (0–100)'], [res.hand==='R'?'Destro':'Canhoto','mão analisada']
   ].map(([b,s])=>`<div class="tile"><b>${b}</b><span>${s}</span></div>`).join('');
   drawChart(); renderReport(); renderTypes(); renderStrip(); select(S.n?0:-1);
@@ -620,7 +637,7 @@ function renderReport(){
   const P=loadProf(), nm=P.name?esc(P.name.split(' ')[0])+', ':'';
   const topType=Object.entries(S.by).sort((a,b)=>b[1].n-a[1].n)[0];
   const weak=Object.entries(S.by).filter(([t,b])=>b.focus&&b.focus.t).sort((a,b)=>b[1].focus.share-a[1].focus.share)[0];
-  let talk = `${nm}analisei ${S.n} golpes. ${S.score>=75?'Sessão muito boa, a técnica está sólida.':S.score>=55?'Boa base, com ajustes claros para fazer.':'Tem bastante coisa para lapidar, e isso é ótimo: dá para evoluir rápido.'} Seu golpe mais usado foi o ${topType[0].toLowerCase()} (${topType[1].n}×, média de ${Math.round(topType[1].avg)} km/h no punho).${weak?` Se for para mudar só uma coisa no próximo treino: ${esc(QL.MET[weak[1].focus.k].l.toLowerCase())} no ${weak[0].toLowerCase()}. Montei os exercícios na aba Treinos.`:''}`;
+  let talk = `${nm}analisei ${S.n} golpes. ${S.score>=75?'Sessão muito boa, a técnica está sólida.':S.score>=55?'Boa base, com ajustes claros para fazer.':'Tem bastante coisa para lapidar, e isso é ótimo: dá para evoluir rápido.'} Seu golpe mais usado foi o ${topType[0].toLowerCase()} (${topType[1].n}×, nota média ${topType[1].score}).${weak?` Se for para mudar só uma coisa no próximo treino: ${esc(QL.MET[weak[1].focus.k].l.toLowerCase())} no ${weak[0].toLowerCase()}. Montei os exercícios na aba Treinos.`:''}`;
   talk = talk.charAt(0).toUpperCase()+talk.slice(1);
   $('report').innerHTML = `<h3>Relatório do professor</h3><p class="prof" style="margin:10px 0 14px">${talk}</p>
     <h3 style="font-size:18px">O que você fez bem</h3>
@@ -628,20 +645,20 @@ function renderReport(){
     <h3 style="font-size:18px">O que mudar</h3>
     ${focus?`<ul class="tips" style="font-size:15px">${focus}</ul>`:'<p>Nenhum ajuste prioritário: seus golpes ficaram dentro das faixas de referência.</p>'}
     <h3 style="font-size:18px">Melhor golpe e golpe a melhorar</h3>
-    <p><a href="#" data-go="${S.best-1}">#${best.n} ${best.type}</a> foi o melhor (nota ${best.score}, ${Math.round(best.m.speed)} km/h).${worst?` O <a href="#" data-go="${worst.n-1}">#${worst.n} ${worst.type}</a> pede atenção (nota ${worst.score})${worst.tips[0]?': '+esc(worst.tips[0].t.toLowerCase()):'.'}`:''}</p>`;
+    <p><a href="#" data-go="${S.best-1}">#${best.n} ${best.type}</a> foi o melhor (nota ${best.score}).${worst?` O <a href="#" data-go="${worst.n-1}">#${worst.n} ${worst.type}</a> pede atenção (nota ${worst.score})${worst.tips[0]?': '+esc(worst.tips[0].t.toLowerCase()):'.'}`:''}</p>`;
   $('report').querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{ e.preventDefault(); playStroke(+a.dataset.go); });
 }
 
 function renderTypes(){
-  const by=res.summary.by, mx=Math.max(1,...Object.values(by).map(b=>b.max));
+  const by=res.summary.by;
   const ks=Object.keys(by);
   $('types').innerHTML = ks.length ? ks.map(t=>{ const b=by[t]; return `
-    <div class="trow"><span><i class="dot" style="background:${COL[t]}"></i>${t}</span><div class="m"><i style="width:${100*b.avg/mx}%;background:${COL[t]}"></i></div><span class="num">${b.n}×</span></div>
-    <div class="small" style="color:var(--mute);padding:2px 0 8px">média ${Math.round(b.avg)} km/h · máx ${Math.round(b.max)} km/h · nota ${b.score}${b.cons!=null?` · consistência ${b.cons}%`:''}</div>`; }).join('') : '<p class="small">Sem golpes.</p>';
+    <div class="trow"><span><i class="dot" style="background:${COL[t]}"></i>${t}</span><div class="m"><i style="width:${b.score}%;background:${COL[t]}"></i></div><span class="num">${b.n}×</span></div>
+    <div class="small" style="color:var(--mute);padding:2px 0 8px">nota ${b.score}${b.cons!=null?` · consistência ${b.cons}%`:''}</div>`; }).join('') : '<p class="small">Sem golpes.</p>';
 }
 
 function renderStrip(){
-  $('strip').innerHTML = res.strokes.map((x,i)=>`<button class="chip" data-i="${i}" aria-pressed="false"><small>#${x.n} · ${clips.length>1&&!res.demo?`vídeo ${x.clip+1} · `:''}${(x.tl??x.t).toFixed(1)} s</small><b style="display:flex;gap:6px;align-items:center"><i class="dot" style="background:${COL[x.type]}"></i>${x.type}</b><small>${Math.round(x.m.speed)} km/h · nota ${x.score}</small></button>`).join('');
+  $('strip').innerHTML = res.strokes.map((x,i)=>`<button class="chip" data-i="${i}" aria-pressed="false"><small>#${x.n} · ${clips.length>1&&!res.demo?`vídeo ${x.clip+1} · `:''}${(x.tl??x.t).toFixed(1)} s</small><b style="display:flex;gap:6px;align-items:center"><i class="dot" style="background:${COL[x.type]}"></i>${x.type}</b><small>nota ${x.score}</small></button>`).join('');
   $('strip').querySelectorAll('.chip').forEach(c=>c.onclick=()=>playStroke(+c.dataset.i));
 }
 
@@ -651,36 +668,179 @@ function select(i){
   const x=res&&res.strokes[i]; if(!x){ $('detail').innerHTML=''; return; }
   const ref=QL.REF[x.type];
   const rows=Object.keys(QL.MET).filter(k=>x.m[k]!=null).map(k=>{ const s=x.status[k]; return `<div class="mrow"><button class="mbtn" data-m="${k}"><span class="q">?</span>${QL.MET[k].l}</button><span class="num mv">${fmt(k,x.m[k])}</span><span class="pill ${s==='ok'?'ok':s?'bad':''}">${s==='ok'?'Dentro':s==='lo'?'Abaixo':s==='hi'?'Acima':'—'}</span><span class="mref">referência: ${refTxt(k,ref[k])}</span></div>`; }).join('');
-  $('detail').innerHTML = `<div class="row" style="justify-content:space-between"><h3>#${x.n} ${x.type}${x.twoHand?' (2 mãos)':''} · ${clips.length>1&&!res.demo?`vídeo ${x.clip+1}, `:''}${(x.tl??x.t).toFixed(2)} s</h3><button class="btn pri" id="bslow" style="color:#0f1a2a">Ver em câmera lenta</button></div>
-    <p class="small" style="color:var(--mute);margin:4px 0 10px">Punho a ${Math.round(x.m.speed)} km/h · nota técnica ${x.score}/100</p>
+  $('detail').innerHTML = `<div class="row" style="justify-content:space-between"><h3>#${x.n} ${x.type}${x.twoHand?' (2 mãos)':''} · ${clips.length>1&&!res.demo?`vídeo ${x.clip+1}, `:''}${(x.tl??x.t).toFixed(2)} s</h3><div class="row"><button class="btn pri" id="bslow" style="color:#0f1a2a">Ver em câmera lenta</button><button class="btn vbtn" id="bclip">🎬 Vídeo deste golpe</button></div></div>
+    <p class="small" style="color:var(--mute);margin:4px 0 10px">Nota técnica ${x.score}/100</p>
     <p class="small" style="color:var(--mute);margin:0 0 4px">Toque no <b>?</b> para entender cada medida.</p><div class="mlist">${rows}</div>
     ${x.tips.length?`<h3 style="font-size:18px;margin-top:14px">Dicas para este golpe</h3><ul class="tips" style="font-size:15px">${x.tips.slice(0,3).map(t=>`<li>${esc(t.t)}</li>`).join('')}</ul>`:'<p>Golpe dentro de todas as faixas de referência.</p>'}`;
-  $('bslow').onclick=()=>playStroke(i); if(res.demo) $('bslow').classList.add('hidden');
+  $('bslow').onclick=()=>playStroke(i); $('bclip').onclick=()=>makeVideo('golpe',i); if(res.demo){ $('bslow').classList.add('hidden'); $('bclip').classList.add('hidden'); }
   $('detail').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>openMetric(b.dataset.m));
   moveHead();
 }
 
-/* ---------- gráfico de velocidade ---------- */
+/* ---------- linha do tempo: nota de cada golpe ---------- */
 const chart=$('chart'); let head=null;
 function drawChart(){
   if(!res) return; const W=chart.clientWidth, H=chart.clientHeight, pl=W<520?30:40, pr=10, pt=14, pb=26;
-  const sp=res.speed, n=sp.length, mx=Math.max(20,...sp.filter(x=>x!=null))*1.1, dur=n/res.fps;
-  const X=t=>pl+(W-pl-pr)*t/dur, Y=s=>pt+(H-pt-pb)*(1-s/mx);
-  let d=''; sp.forEach((s,i)=>{ if(s==null){ return; } d+=(d&&sp[i-1]!=null?'L':'M')+X(i/res.fps).toFixed(1)+' '+Y(s).toFixed(1); });
-  const step = mx>120?40:20, ticks=[]; for(let s=0;s<mx;s+=step) ticks.push(s);
+  const dur=(res.speed&&res.speed.length?res.speed.length/res.fps:(res.summary.dur||1)), lo=40;
+  const X=t=>pl+(W-pl-pr)*t/dur, Y=v=>pt+(H-pt-pb)*(1-(Math.max(lo,v)-lo)/(100-lo));
+  const ticks=[40,60,80,100];
   const tstep = dur>90?20:dur>30?10:5, tt=[]; for(let t=0;t<=dur;t+=tstep) tt.push(t);
+  let d=''; res.strokes.forEach((x,i)=>{ d+=(i?'L':'M')+X(x.t).toFixed(1)+' '+Y(x.score).toFixed(1); });
   chart.innerHTML = ticks.map(s=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(s)}" y2="${Y(s)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(s)+4}" font-size="12" text-anchor="end" fill="var(--mute)">${s}</text>`).join('')
     + tt.map(t=>`<text x="${X(t)}" y="${H-8}" font-size="12" text-anchor="middle" fill="var(--mute)">${t}s</text>`).join('')
-    + `<text x="${pl}" y="11" font-size="12" fill="var(--mute)">km/h</text>`
-    + `<path d="${d}" fill="none" stroke="var(--clay)" stroke-width="1.6"/>`
+    + `<text x="${pl}" y="11" font-size="12" fill="var(--mute)">nota de cada golpe</text>`
+    + `<path d="${d}" fill="none" stroke="var(--clay)" stroke-width="1.4" opacity=".6"/>`
     + (res.demo||clips.length<2?'':clips.slice(1).map((c,i)=>`<line x1="${X(c.off-GAP/2)}" x2="${X(c.off-GAP/2)}" y1="${pt}" y2="${H-pb}" stroke="var(--mute)" stroke-width="1" opacity=".7"/><text x="${X(c.off)+4}" y="${pt+10}" font-size="11" fill="var(--mute)">vídeo ${i+2}</text>`).join(''))
     + `<line id="head" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".6"/>`
-    + res.strokes.map((x,i)=>`<g data-i="${i}" style="cursor:pointer"><circle cx="${X(x.t)}" cy="${Y(x.m.speed)}" r="14" fill="transparent"/><circle cx="${X(x.t)}" cy="${Y(x.m.speed)}" r="7" fill="${HEX[x.type]}" stroke="#0f1a2a" stroke-width="1.5"/></g>`).join('');
+    + res.strokes.map((x,i)=>`<g data-i="${i}" style="cursor:pointer"><circle cx="${X(x.t)}" cy="${Y(x.score)}" r="14" fill="transparent"/><circle cx="${X(x.t)}" cy="${Y(x.score)}" r="7" fill="${HEX[x.type]}" stroke="#0f1a2a" stroke-width="1.5"/></g>`).join('');
   chart.querySelectorAll('g[data-i]').forEach(g=>g.onclick=()=>playStroke(+g.dataset.i));
   head=chart.querySelector('#head'); chart._X=X; moveHead();
 }
 function moveHead(){ updateHud(res&&res.demo?Infinity:gt()); if(head&&res&&res.demo){ head.setAttribute('opacity','0'); return; } if(head&&chart._X){ head.setAttribute('opacity','.6'); const x=chart._X(gt()); head.setAttribute('x1',x); head.setAttribute('x2',x); } }
 const ro=new ResizeObserver(drawChart); ro.observe(chart);
+
+/* ---------- imagens e vídeos curtos do treino (feitos no próprio celular, sem internet) ---------- */
+const NAVY='#0a1f4f', LIME='#a3e03b';
+const VMIME=(()=>{ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream) return ''; return ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })||''; })();
+let logoP=null;
+function logoImg(){ return logoP||(logoP=new Promise(ok=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>ok(null); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ART.logo().replace('<svg ','<svg width="620" height="440" ')); })); }
+const vFont=(px,w=700,it=false)=>`${it?'italic ':''}${w} ${Math.round(px)}px "Barlow Condensed","Barlow",sans-serif`;
+function wrapText(c,txt,maxW){ const out=[]; let l=''; for(const w of String(txt).split(/\s+/)){ const t=l?l+' '+w:w; if(c.measureText(t).width>maxW&&l){ out.push(l); l=w; } else l=t; } if(l) out.push(l); return out; }
+function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+const localT=st=>st.tl??st.t, localF=st=>st.tf!=null?st.tf-(st.t-localT(st)):localT(st)+0.4;
+function frameAt(C,t){ const fr=C.frames; if(!fr||!fr.length) return null; const k=Math.max(0,Math.min(fr.length-1,Math.round(t*C.fps))); return {fr,k}; }
+// esqueleto: x,y,w,h = área onde o quadro inteiro do vídeo foi desenhado
+function paintPose(c,C,t,x,y,w,h,unit){
+  const a=frameAt(C,t); if(!a||!a.fr[a.k]) return; const {fr,k}=a, f=fr[k];
+  const P=p=>[x+p[0]*w, y+p[1]*h], dom=res.hand==='R'?[12,14,16]:[11,13,15], wi=res.hand==='R'?16:15;
+  c.lineCap='round';
+  for(let j=Math.max(1,k-12);j<=k;j++){ const a1=fr[j-1], b1=fr[j]; if(!a1||!b1) continue; c.strokeStyle=`rgba(217,245,58,${(j-k+13)/13})`; c.lineWidth=4*unit; c.beginPath(); c.moveTo(...P(a1.lm[wi])); c.lineTo(...P(b1.lm[wi])); c.stroke(); }
+  for(const [p,q] of BONES){ const on=dom.includes(p)&&dom.includes(q); c.strokeStyle=on?LIME:'rgba(255,255,255,.92)'; c.lineWidth=(on?6:3.5)*unit; c.beginPath(); c.moveTo(...P(f.lm[p])); c.lineTo(...P(f.lm[q])); c.stroke(); }
+  c.fillStyle='#fff'; for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){ const [px,py]=P(f.lm[i]); c.beginPath(); c.arc(px,py,(i===0?6:3.5)*unit,0,7); c.fill(); }
+}
+// vídeo escondido para tirar quadros sem mexer no player principal
+const shotV=document.createElement('video'); shotV.muted=true; shotV.playsInline=true; shotV.setAttribute('playsinline',''); shotV.preload='auto'; shotV.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+document.body.append(shotV);
+function loadV(vv,url){ return new Promise((ok,no)=>{ if(vv.src===url&&vv.readyState>=1) return ok(); const tm=setTimeout(()=>no(new Error('vídeo não abriu')),15000); vv.onloadedmetadata=()=>{ clearTimeout(tm); ok(); }; vv.onerror=()=>{ clearTimeout(tm); no(new Error('vídeo não abriu')); }; vv.src=url; try{ vv.load(); }catch(e){} }); }
+function seekV(vv,t){ return new Promise(ok=>{ let d=false; const fin=()=>{ if(d) return; d=true; vv.removeEventListener('seeked',fin); clearTimeout(tm); setTimeout(ok,30); }; const tm=setTimeout(fin,4000); vv.addEventListener('seeked',fin); vv.currentTime=Math.max(0,Math.min(t,(vv.duration||t)-0.02)); }); }
+let shotQ=Promise.resolve();
+// foto de um golpe num instante, recortada em volta do jogador, com o esqueleto
+function strokeShot(st,at){ const job=shotQ.then(async()=>{
+  const C=clips[st.clip??0]; if(!C||!C.frames) return null;
+  const t=at==='f'?localF(st):localT(st);
+  await loadV(shotV,C.url); await seekV(shotV,t);
+  const VW=shotV.videoWidth, VH=shotV.videoHeight; if(!VW) return null;
+  const a=frameAt(C,t), f=a&&a.fr[a.k];
+  let bx=0.5,by=0.5,bw=1,bh=1;
+  if(f){ const xs=f.lm.map(p=>p[0]), ys=f.lm.map(p=>p[1]); const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys); bx=(x0+x1)/2; by=(y0+y1)/2; bh=Math.max((y1-y0)*1.45,(x1-x0)*VW/VH*1.45*4/3,0.25); bw=bh*VH/VW*3/4; }
+  const cw=Math.min(1,bw), ch=Math.min(1,bw===cw?bh:cw*VW/VH*4/3);
+  const sx=Math.max(0,Math.min(1-cw,bx-cw/2)), sy=Math.max(0,Math.min(1-ch,by-ch/2));
+  const W=360, H=Math.round(W*(ch*VH)/(cw*VW)), cv=document.createElement('canvas'); cv.width=W; cv.height=H; const c=cv.getContext('2d');
+  c.drawImage(shotV,sx*VW,sy*VH,cw*VW,ch*VH,0,0,W,H);
+  const k=W/(cw*VW); paintPose(c,C,t,-sx*VW*k,-sy*VH*k,VW*k,VH*k,W/360);
+  const lab=at==='f'?'TERMINAÇÃO':'CONTATO'; c.font=vFont(22,800,true); const lw=c.measureText(lab).width+18;
+  c.fillStyle='rgba(6,16,42,.82)'; rrect(c,8,8,lw,32,6); c.fill(); c.fillStyle=LIME; c.fillText(lab,17,32);
+  return cv.toDataURL('image/jpeg',0.86);
+}); shotQ=job.catch(()=>null); return job; }
+let shotsP=Promise.resolve();
+function fillShots(root){
+  shotsP=(async()=>{ for(const fg of [...root.querySelectorAll('figure.shot[data-st]')]){ try{ const st=res.strokes[+fg.dataset.st]; const u=st&&await strokeShot(st,fg.dataset.at); if(u){ const im=new Image(); im.src=u; im.alt=fg.querySelector('figcaption')?.textContent||''; await im.decode().catch(()=>{}); fg.querySelector('.ph').replaceWith(im); } else fg.remove(); }catch(e){ console.warn(e); fg.remove(); } } })();
+  return shotsP;
+}
+const canMedia=()=>!!(res&&!res.demo&&clips.length&&clips.every(c=>c.frames));
+
+/* vídeo: sequência de "cartões" e trechos em câmera lenta, gravada do próprio canvas */
+let vCancel=false, vFile=null;
+function cardSeg(ms,paint){ return {ms,run:(c,W,H,vv,p)=>new Promise(ok=>{ const t0=performance.now(); const f=()=>{ const e=performance.now()-t0; paint(c,W,H,Math.min(1,e/ms)); p(Math.min(1,e/ms)); if(e>=ms||vCancel) ok(); else requestAnimationFrame(f); }; requestAnimationFrame(f); })}; }
+function strokeSeg(st,caption,head){
+  const C=clips[st.clip??0], tl=localT(st), tf=localF(st), rate=0.5;
+  const t0=Math.max(0,tl-1.1), t1=Math.min((C.dur||tf+1)-0.05,tf+0.6);
+  const frz=[{t:tl,ms:1000,label:'CONTATO'},{t:tf,ms:800,label:'TERMINAÇÃO'}].filter(z=>z.t>t0&&z.t<t1);
+  const ms=(t1-t0)/rate*1000+frz.reduce((a,z)=>a+z.ms,0);
+  return {ms,run:(c,W,H,vv,p)=>new Promise(async ok=>{
+    try{ await loadV(vv,C.url); await seekV(vv,t0); }catch(e){ ok(); return; }
+    const VW=vv.videoWidth, VH=vv.videoHeight, s=Math.min(W/VW,H/VH), bw=VW*s, bh=VH*s, bx=(W-bw)/2, by=(H-bh)/2, u=Math.min(W,H)/720;
+    vv.playbackRate=rate; let fi=0, frozen=null; const st0=performance.now(); const logo=await logoImg();
+    const paint=()=>{
+      c.fillStyle='#000'; c.fillRect(0,0,W,H); c.drawImage(vv,bx,by,bw,bh); paintPose(c,C,vv.currentTime,bx,by,bw,bh,bw/720);
+      const g=c.createLinearGradient(0,0,0,170*u); g.addColorStop(0,'rgba(6,16,42,.9)'); g.addColorStop(1,'rgba(6,16,42,0)'); c.fillStyle=g; c.fillRect(0,0,W,170*u);
+      c.fillStyle=HEX[st.type]; c.font=vFont(58*u,800,true); c.fillText(head||`#${st.n} ${st.type}`,30*u,72*u);
+      c.fillStyle='#fff'; c.font=vFont(27*u,600); c.fillText(`golpe #${st.n} · nota ${st.score}/100 · câmera lenta`,30*u,108*u);
+      if(logo){ c.globalAlpha=.9; c.drawImage(logo,W-30*u-120*u,22*u,120*u,85*u); c.globalAlpha=1; }
+      if(frozen){ c.font=vFont(66*u,800,true); const lw=c.measureText(frozen.label).width+44*u; c.fillStyle='rgba(6,16,42,.85)'; rrect(c,(W-lw)/2,H*0.5-56*u,lw,82*u,14*u); c.fill(); c.fillStyle=LIME; c.fillText(frozen.label,(W-lw)/2+22*u,H*0.5+8*u); }
+      if(caption){ c.font=vFont(31*u,600); const lines=wrapText(c,caption,W-110*u).slice(0,4), lh=38*u, bh2=lines.length*lh+34*u, y0=H-bh2-40*u;
+        c.fillStyle='rgba(6,16,42,.86)'; rrect(c,30*u,y0,W-60*u,bh2,16*u); c.fill(); c.fillStyle=LIME; c.fillRect(30*u,y0,8*u,bh2); c.fillStyle='#fff'; lines.forEach((l,i)=>c.fillText(l,56*u,y0+42*u+i*lh)); }
+    };
+    const step=()=>{ const now=performance.now();
+      if(vCancel){ vv.pause(); ok(); return; }
+      if(frozen){ if(now-frozen.at>=frozen.ms){ frozen=null; vv.play().catch(()=>{}); } }
+      else if(fi<frz.length&&vv.currentTime>=frz[fi].t){ vv.pause(); frozen={at:now,ms:frz[fi].ms,label:frz[fi].label}; fi++; }
+      paint(); p(Math.min(1,(now-st0)/ms));
+      if(!frozen&&(vv.currentTime>=t1||vv.ended||now-st0>ms+4000)){ vv.pause(); ok(); return; }
+      requestAnimationFrame(step); };
+    paint(); vv.play().then(()=>requestAnimationFrame(step)).catch(()=>ok());
+  })};
+}
+function bgCard(c,W,H){ c.fillStyle=NAVY; c.fillRect(0,0,W,H); c.strokeStyle='rgba(255,255,255,.08)'; c.lineWidth=3; c.strokeRect(W*.08,H*.06,W*.84,H*.88); c.beginPath(); c.moveTo(W*.08,H*.5); c.lineTo(W*.92,H*.5); c.stroke(); }
+function titleCard(ms,big,small,color){ return cardSeg(ms,(c,W,H,t)=>{ const u=Math.min(W,H)/720; bgCard(c,W,H); c.globalAlpha=Math.min(1,t*4); c.fillStyle=color||LIME; c.font=vFont(84*u,800,true); const w=c.measureText(big).width; c.fillText(big,(W-w)/2,H*.47); c.fillStyle='#fff'; c.font=vFont(36*u,600); const w2=c.measureText(small).width; c.fillText(small,(W-w2)/2,H*.47+58*u); c.globalAlpha=1; }); }
+async function logoCard(ms){ const logo=await logoImg(); return cardSeg(ms,(c,W,H,t)=>{ const u=Math.min(W,H)/720; bgCard(c,W,H); c.globalAlpha=Math.min(1,t*3); if(logo){ const lw=380*u; c.drawImage(logo,(W-lw)/2,H*.5-lw*.5,lw,lw*440/620); } c.fillStyle='#fff'; c.font=vFont(30*u,600); const s='Quadra Lab · análise com IA'; c.fillText(s,(W-c.measureText(s).width)/2,H*.5+lw2(u)); c.globalAlpha=1; }); }
+const lw2=u=>190*u;
+function vName(kind){ const n=(($('s_student').value||'aluno').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').toLowerCase())||'aluno'; const [y,mo,da]=($('s_date').value||todayISO()).split('-'); return `video-${n}-${kind}-${da}-${mo}-${y}.${VMIME.includes('mp4')?'mp4':'webm'}`; }
+async function vRecord(W,H,segs){
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; $('vstage').replaceChildren(cv); const c=cv.getContext('2d'); c.fillStyle=NAVY; c.fillRect(0,0,W,H);
+  await document.fonts.load(vFont(40,800,true)).catch(()=>{}); await document.fonts.load(vFont(30,600)).catch(()=>{});
+  const stream=cv.captureStream(30), rec=new MediaRecorder(stream,{mimeType:VMIME,videoBitsPerSecond:5000000}), parts=[];
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) parts.push(e.data); }; const stopped=new Promise(ok=>rec.onstop=ok);
+  const vv=document.createElement('video'); vv.muted=true; vv.playsInline=true; vv.setAttribute('playsinline',''); vv.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none'; document.body.append(vv);
+  const total=segs.reduce((a,s)=>a+s.ms,0); let el=0;
+  rec.start(500);
+  try{ for(const s of segs){ if(vCancel) break; await s.run(c,W,H,vv,f=>{ const p=(el+f*s.ms)/total; $('vbar').style.width=Math.round(100*p)+'%'; $('vmsg').textContent=`Montando… ${Math.round(100*p)}% · faltam cerca de ${Math.max(1,Math.ceil((total-el-f*s.ms)/1000))} s. Deixe a tela ligada.`; }); el+=s.ms; } }
+  finally{ rec.stop(); vv.remove(); }
+  await stopped; stream.getTracks().forEach(t=>t.stop());
+  return new Blob(parts,{type:VMIME.split(';')[0]});
+}
+function vSize(){ const C=clips[0]; return C&&shotV.videoHeight&&shotV.videoWidth>shotV.videoHeight?[1280,720]:(v.videoWidth>v.videoHeight?[1280,720]:[720,1280]); }
+function goodCaption(st){ return st.tips[0]?'O que melhorar: '+st.tips[0].t:'Bom golpe: movimento dentro das faixas de referência.'; }
+async function makeVideo(kind,i){
+  if(!canMedia()) return; if(!VMIME){ openVdlg('Vídeo'); $('vmsg').textContent='Este navegador não consegue gravar vídeo. Atualize o navegador ou use o Chrome / Safari mais recente.'; return; }
+  vCancel=false; vFile=null; await logoImg();
+  const [W,H]=vSize(), S=res.summary, st=res.strokes, nm=($('s_student').value||'').trim(), when=brDate($('s_date').value||todayISO());
+  let segs, title;
+  if(kind==='golpe'){ const x=st[i]; title=`Vídeo do golpe #${x.n}`; segs=[strokeSeg(x,goodCaption(x)), await logoCard(1400)]; }
+  else {
+    title='Vídeo resumo do treino';
+    const fh=st.filter(x=>x.type==='Forehand').length, bh=st.filter(x=>x.type==='Backhand').length;
+    const best=st[S.best-1], worst=S.worst?st[S.worst-1]:null;
+    const items=Object.entries(S.by).filter(([t,b])=>b.focus&&b.focus.t).sort((a,b)=>b[1].focus.share-a[1].focus.share).slice(0,3).map(([t,b])=>({h:`${QL.MET[b.focus.k].l} no ${t.toLowerCase()}`,t:b.focus.t}));
+    const intro=cardSeg(2800,(c,W,H,t)=>{ const u=Math.min(W,H)/720; bgCard(c,W,H); c.globalAlpha=Math.min(1,t*3);
+      const L=[[nm?`Treino de ${nm}`:'Resumo do treino',LIME,vFont(70*u,800,true)],[when,'#fff',vFont(32*u,600)],['',0,0],[`${S.n} golpes analisados`,'#fff',vFont(46*u,700)],[`${fh} forehands · ${bh} backhands`,'#fff',vFont(40*u,600)],[`nota técnica média ${S.score}`,LIME,vFont(40*u,700)]];
+      let y=H*.36; for(const [s,col,fnt] of L){ if(!s){ y+=30*u; continue; } c.font=fnt; c.fillStyle=col; c.fillText(s,(W-c.measureText(s).width)/2,y); y+=parseInt(fnt.match(/(\d+)px/)[1])*1.35; } c.globalAlpha=1; });
+    const tips=cardSeg(Math.max(4500,2200*items.length),(c,W,H,t)=>{ const u=Math.min(W,H)/720; bgCard(c,W,H); c.globalAlpha=Math.min(1,t*4);
+      c.fillStyle=LIME; c.font=vFont(56*u,800,true); const hh='Para o próximo treino'; c.fillText(hh,(W-c.measureText(hh).width)/2,H*.2);
+      let y=H*.28; (items.length?items:[{h:'Continue assim',t:'Os golpes ficaram dentro das faixas de referência. Mantenha o volume e aumente a intensidade aos poucos.'}]).forEach((it,i)=>{
+        c.fillStyle=LIME; c.beginPath(); c.arc(70*u,y-12*u,22*u,0,7); c.fill(); c.fillStyle=NAVY; c.font=vFont(30*u,800); c.fillText(String(i+1),61*u,y-1*u);
+        c.fillStyle='#fff'; c.font=vFont(36*u,700); wrapText(c,it.h,W-160*u).forEach(l=>{ c.fillText(l,110*u,y); y+=42*u; });
+        c.fillStyle='rgba(255,255,255,.82)'; c.font=vFont(29*u,500); wrapText(c,it.t,W-160*u).slice(0,4).forEach(l=>{ c.fillText(l,110*u,y); y+=36*u; }); y+=34*u; });
+      c.globalAlpha=1; });
+    segs=[intro, titleCard(1300,'Melhor golpe',`#${best.n} ${best.type} · nota ${best.score}`), strokeSeg(best,'Melhor golpe do treino: use como referência.','Melhor golpe')];
+    if(worst&&worst!==best) segs.push(titleCard(1300,'Para melhorar',`#${worst.n} ${worst.type} · nota ${worst.score}`,'#ff9f7a'), strokeSeg(worst,goodCaption(worst),'Para melhorar'));
+    segs.push(tips, await logoCard(1800));
+  }
+  openVdlg(title); await keepAwake(true);
+  try{
+    const blob=await vRecord(W,H,segs);
+    if(vCancel){ return; }
+    vFile=new File([blob],vName(kind==='golpe'?`golpe-${st[i].n}`:'resumo'),{type:blob.type});
+    const pv=document.createElement('video'); pv.controls=true; pv.playsInline=true; pv.setAttribute('playsinline',''); pv.src=URL.createObjectURL(vFile);
+    $('vstage').replaceChildren(pv); $('vtitle').textContent=title+' pronto'; $('vmsg').textContent='Confira e envie para o aluno.'; $('vbarw').classList.add('hidden'); $('vact').classList.remove('hidden');
+  }catch(e){ console.error(e); $('vmsg').textContent='Não consegui montar o vídeo ('+(e.message||e)+').'; }
+  finally{ keepAwake(false); }
+}
+function openVdlg(title){ $('vtitle').textContent=title; $('vmsg').textContent='Preparando…'; $('vbar').style.width='0%'; $('vbarw').classList.remove('hidden'); $('vact').classList.add('hidden'); $('vstage').replaceChildren(); $('vdlg').classList.remove('hidden'); }
+$('vclose').onclick=()=>{ vCancel=true; $('vdlg').classList.add('hidden'); const pv=$('vstage').querySelector('video'); if(pv){ pv.pause(); } };
+$('vsave').onclick=()=>{ if(vFile){ download(vFile); $('vmsg').textContent=`Vídeo salvo: ${vFile.name}.`; } };
+$('vshare').onclick=async()=>{ if(!vFile) return; if(navigator.canShare&&navigator.canShare({files:[vFile]})){ try{ await navigator.share({files:[vFile],title:'Vídeo do treino'}); $('vmsg').textContent='Vídeo enviado.'; }catch(e){ if(e.name!=='AbortError') $('vmsg').textContent='Não consegui enviar: use "Salvar vídeo" e anexe no WhatsApp.'; } } else { download(vFile); $('vmsg').textContent='Este navegador não envia arquivos direto: o vídeo foi salvo, é só anexar no WhatsApp.'; } };
+$('bvsum').onclick=()=>makeVideo('resumo'); $('rvid').onclick=()=>makeVideo('resumo');
 
 /* ---------- resumo e histórico ---------- */
 const KEY='quadralab.sessions.v1';
@@ -699,14 +859,14 @@ function renderHist(){
   if(!h.length){ $('hist').innerHTML='<p class="small" style="margin:0;color:var(--mute)">Suas sessões analisadas aparecem aqui para você acompanhar a evolução (ficam salvas só neste aparelho).</p>'; return; }
   const ul=document.createElement('ul');
   h.forEach(s=>{ const li=document.createElement('li'); const a=document.createElement('span'); a.textContent=`${s.when}${s.student?' · '+s.student:''} · ${s.videos>1?s.videos+' vídeos':s.name}`; const b=document.createElement('span'); b.className='num';
-    b.textContent=`${s.n} golpes · máx ${s.max} km/h · nota ${s.score} · `+Object.entries(s.by).map(([t,x])=>`${t} ${x.avg} km/h`).join(' · '); li.append(a,b); ul.append(li); });
+    b.textContent=`${s.n} golpes · nota ${s.score} · `+Object.entries(s.by).map(([t,x])=>`${t} ${x.n}× (nota ${x.score})`).join(' · '); li.append(a,b); ul.append(li); });
   const clr=document.createElement('button'); clr.className='btn'; clr.style.cssText='color:var(--ink);border-color:var(--line);margin-top:12px'; clr.textContent='Limpar histórico';
   clr.onclick=()=>{ if(clr.dataset.c){ try{localStorage.removeItem(KEY);}catch(e){} refreshAll(); } else { clr.dataset.c=1; clr.textContent='Toque de novo para confirmar'; } };
   $('hist').replaceChildren(ul,clr);
 }
 $('bcopy').onclick=async()=>{
   if(!res) return; const S=res.summary;
-  const txt=[`Quadra Lab — ${S.n} golpes em ${Math.round(S.dur)} s (nota ${S.score})`, ...Object.entries(S.by).map(([t,b])=>`${t}: ${b.n}× · média ${Math.round(b.avg)} km/h · máx ${Math.round(b.max)} km/h · nota ${b.score}${b.focus&&b.focus.t?' · foco: '+b.focus.t:''}`)].join('\n');
+  const txt=[`Quadra Lab — ${S.n} golpes em ${Math.round(S.dur)} s (nota ${S.score})`, ...Object.entries(S.by).map(([t,b])=>`${t}: ${b.n}× · nota ${b.score}${b.focus&&b.focus.t?' · foco: '+b.focus.t:''}`)].join('\n');
   try{ await navigator.clipboard.writeText(txt); $('copied').textContent='Resumo copiado.'; }catch(e){ $('copied').textContent='Não foi possível copiar neste navegador.'; }
 };
 
@@ -721,11 +881,11 @@ function renderProf(){
   const P=loadProf(), h=loadHist();
   $('pname').textContent = P.name ? P.name : 'Seu perfil';
   const last=h.slice(0,5), sc=last.length?Math.round(last.reduce((s,x)=>s+x.score,0)/last.length):null, mx=last.length?Math.max(...last.map(x=>x.max)):0;
-  const lv = sc==null ? '–' : (sc>=75&&mx>=45) ? 'Avançado' : (sc>=58||mx>=38) ? 'Intermediário' : 'Iniciante';
+  const lv = sc==null ? '–' : sc>=80 ? 'Avançado' : sc>=60 ? 'Intermediário' : 'Iniciante';
   $('plevel').textContent=lv;
-  $('plevtxt').textContent = sc==null ? 'Analise a primeira sessão na aba Espelho para o professor estimar o seu nível.' : `Baseado nas últimas ${last.length} sessão(ões): nota técnica média ${sc} e punho até ${mx} km/h. É uma estimativa para guiar o treino, não uma classificação oficial.`;
+  $('plevtxt').textContent = sc==null ? 'Analise a primeira sessão na aba Espelho para o professor estimar o seu nível.' : `Baseado nas últimas ${last.length} sessão(ões): nota técnica média ${sc}. É uma estimativa para guiar o treino, não uma classificação oficial.`;
   const tot=h.reduce((s,x)=>s+x.n,0);
-  $('ptiles').innerHTML=[[h.length,'sessões analisadas'],[tot,'golpes analisados'],[sc??'–','nota média recente'],[mx?mx+'<small style="font-size:.5em"> km/h</small>':'–','punho mais rápido']].map(([b,t])=>`<div class="tile"><b>${b}</b><span>${t}</span></div>`).join('');
+  $('ptiles').innerHTML=[[h.length,'sessões analisadas'],[tot,'golpes analisados'],[sc??'–','nota média recente'],[h[0]?esc(h[0].when.split(' ')[0]):'–','último treino']].map(([b,t])=>`<div class="tile"><b>${b}</b><span>${t}</span></div>`).join('');
 }
 
 /* ---------- evolução ---------- */
@@ -736,14 +896,12 @@ function drawEvo(){
   if(h.length<1){ echart.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="15">Sua evolução aparece aqui depois da primeira sessão.</text>`; return; }
   const pl=W<520?30:40, pr=40, pt=16, pb=28, n=h.length;
   const X=i=>n===1?(pl+W-pr)/2:pl+(W-pl-pr)*i/(n-1), Y=v=>pt+(H-pt-pb)*(1-v/100);
-  const spMax=Math.max(40,...h.flatMap(x=>Object.values(x.by).map(b=>b.avg)))*1.1, Ys=v=>pt+(H-pt-pb)*(1-v/spMax);
   const line=(vals,col,yf,w)=>{ let d='',pts=''; vals.forEach((v,i)=>{ if(v==null) return; d+=(d?'L':'M')+X(i).toFixed(1)+' '+yf(v).toFixed(1); pts+=`<circle cx="${X(i)}" cy="${yf(v)}" r="4" fill="${col}" stroke="#0f1a2a" stroke-width="1"/>`; }); return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/>`+pts; };
   let g=[0,25,50,75,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--mute)">${v}</text>`).join('');
-  g+=[0,.5,1].map(f=>`<text x="${W-pr+6}" y="${Ys(spMax*f/1.1)+4}" font-size="12" fill="var(--mute)">${Math.round(spMax*f/1.1)}</text>`).join('');
-  g+=`<text x="${pl}" y="11" font-size="12" fill="var(--mute)">nota</text><text x="${W-pr}" y="11" font-size="12" fill="var(--mute)">km/h</text>`;
+  g+=`<text x="${pl}" y="11" font-size="12" fill="var(--mute)">nota</text>`;
   const step=Math.max(1,Math.ceil(n/(W<520?4:8)));
   g+=h.map((x,i)=>i%step===0||i===n-1?`<text x="${X(i)}" y="${H-8}" font-size="12" text-anchor="middle" fill="var(--mute)">${esc(x.when.split(' ')[0].slice(0,5))}</text>`:'').join('');
-  for(const t of ['Forehand','Backhand','Saque']) g+=line(h.map(x=>x.by[t]?x.by[t].avg:null),HEX[t],Ys,1.5);
+  for(const t of ['Forehand','Backhand','Saque']) g+=line(h.map(x=>x.by[t]&&x.by[t].score!=null?x.by[t].score:null),HEX[t],Y,1.5);
   g+=line(h.map(x=>x.score),'#a3e03b',Y,3);
   echart.innerHTML=g;
 }
@@ -754,7 +912,7 @@ function renderCompare(){
   const a=h[h.length-1], b=h[0], rows=[];
   const dif=(x,y,u)=>{ const d=Math.round(y-x); return `<span class="${d>0?'st-ok':d<0?'st-bad':''}">${d>0?'+':''}${d}${u}</span>`; };
   rows.push(`<div class="trow"><span>Nota técnica</span><span class="small">${a.score} → ${b.score}</span><span class="num">${dif(a.score,b.score,'')}</span></div>`);
-  for(const t of ['Forehand','Backhand','Saque','Voleio']) if(a.by[t]&&b.by[t]) rows.push(`<div class="trow"><span>${t}</span><span class="small">${a.by[t].avg} → ${b.by[t].avg} km/h</span><span class="num">${dif(a.by[t].avg,b.by[t].avg,' km/h')}</span></div>`);
+  for(const t of ['Forehand','Backhand','Saque','Voleio']) if(a.by[t]&&b.by[t]) rows.push(`<div class="trow"><span>${t}</span><span class="small">nota ${a.by[t].score} → ${b.by[t].score}</span><span class="num">${dif(a.by[t].score,b.by[t].score,'')}</span></div>`);
   $('ecompare').innerHTML=`<h3 style="margin-bottom:6px">Primeira sessão × mais recente</h3>${rows.join('')}`;
   $('esub').textContent=`${h.length} sessões, de ${h[h.length-1].when.split(' ')[0]} a ${h[0].when.split(' ')[0]}.`;
 }
@@ -807,9 +965,9 @@ function updateHud(t){
   const c=k=>done.filter(x=>x.type===k).length;
   $('h_n').textContent=done.length; $('h_fh').textContent=c('Forehand'); $('h_bh').textContent=c('Backhand');
   const sv=c('Saque'), vo=c('Voleio'); $('h_sv').textContent=[sv?`${sv} saque${sv>1?'s':''}`:'', vo?`${vo} voleio${vo>1?'s':''}`:''].filter(Boolean).join(' · ');
-  $('h_sp').textContent=last?Math.round(last.m.speed):'–'; $('h_ty').textContent=last?`km/h · ${last.type}`:'km/h no punho';
-  const mx=Math.max(1,...res.strokes.map(x=>x.m.speed)), recent=done.slice(-14);
-  $('h_bars').innerHTML=recent.map(x=>`<i style="height:${Math.max(8,100*x.m.speed/mx)}%;background:${HEX[x.type]}" title="#${x.n} ${x.type} ${Math.round(x.m.speed)} km/h"></i>`).join('')||'<span style="font-size:12px;color:#fff;opacity:.6">aparece a cada golpe</span>';
+  $('h_sp').textContent=last?last.score:'–'; $('h_ty').textContent=last?`nota · ${last.type}`:'nota técnica';
+  const recent=done.slice(-14);
+  $('h_bars').innerHTML=recent.map(x=>`<i style="height:${Math.max(8,(x.score-40)/0.6)}%;background:${HEX[x.type]}" title="#${x.n} ${x.type} nota ${x.score}"></i>`).join('')||'<span style="font-size:12px;color:#fff;opacity:.6">aparece a cada golpe</span>';
   const total=res.strokes.length, start=Math.max(0,done.length-9), seq=res.strokes.slice(start,Math.min(total,start+10));
   $('h_seq').innerHTML=seq.map(x=>{ const on=x.t<=t+0.05; return `<span class="${on?'on':''} ${last&&x.n===last.n?'cur':''}" style="${on?`background:${HEX[x.type]};border-color:${HEX[x.type]}`:''}">${x.n}</span>`; }).join('');
 }
@@ -824,6 +982,9 @@ function buildReport(){
   const agg={};
   st.forEach(x=>x.tips.forEach(tp=>{ const k=x.type+'|'+tp.k; (agg[k]=agg[k]||{t:x.type,m:tp.k,w:0,n:0,txt:tp.t,dir:x.status[tp.k]}); agg[k].w+=tp.w; agg[k].n++; }));
   const ori=Object.values(agg).sort((a,b)=>b.w-a.w).slice(0,4);
+  const media=canMedia();
+  // para cada orientação, o golpe em que o problema aparece mais
+  ori.forEach(o=>{ let bx=null, bw=-1; st.forEach((x,j)=>{ if(x.type!==o.t) return; const tp=x.tips.find(y=>y.k===o.m); if(tp&&tp.w>bw){ bw=tp.w; bx=j; } }); o.ex=bx; });
   const nType=t=>st.filter(x=>x.type===t).length;
   // pontos fortes
   const ok={},tot={}; st.forEach(x=>{ for(const k in x.status){ tot[k]=(tot[k]||0)+1; if(x.status[k]==='ok') ok[k]=(ok[k]||0)+1; } });
@@ -832,26 +993,28 @@ function buildReport(){
   const lvl=S.score>=75?'muito boa':S.score>=55?'boa, com ajustes claros':'em construção';
   const say=`${nm?nm+', ':''}analisei ${S.n} golpes deste treino. A técnica está ${lvl} (nota média ${S.score}/100)${ori[0]?`, e a prioridade agora é <b>${esc(QL.MET[ori[0].m].l.toLowerCase())}</b> no ${ori[0].t.toLowerCase()}`:''}. Trabalhe as orientações abaixo, nesta ordem, e grave um novo treino em 1 a 2 semanas para compararmos.`.replace(/^./,c=>c.toUpperCase());
   const drillFor=o=>((o.t==='Saque'&&DRILLS_S[o.m])||DRILLS[o.m]||[])[0];
-  const rows=Object.entries(S.by).map(([t,b])=>`<tr><td><i class="dot" style="background:${HEX[t]}"></i>${t}</td><td class="num">${b.n}</td><td class="num">${Math.round(b.avg)} km/h</td><td class="num">${Math.round(b.max)} km/h</td><td class="num">${b.score}</td><td class="num">${b.cons!=null?b.cons+'%':'–'}</td></tr>`).join('');
+  const rows=Object.entries(S.by).map(([t,b])=>`<tr><td><i class="dot" style="background:${HEX[t]}"></i>${t}</td><td class="num">${b.n}</td><td class="num">${b.score}</td><td class="num">${b.cons!=null?b.cons+'%':'–'}</td></tr>`).join('');
   $('rdoc').innerHTML=`
   <header class="dh"><div><h1>Relatório de treino${name?` · ${esc(name)}`:''}</h1><p>${today}${fileName&&!res.demo?(clips.length>1?` · ${clips.length} vídeos do treino`:` · vídeo ${esc(fileName)}`):''}${res.demo?' · exemplo ilustrativo':''}</p></div><i class="plogo">${ART.logo()}</i></header>
-  <section><div class="kp"><div><b>${S.n}</b><span>golpes analisados</span></div><div><b>${S.score}</b><span>nota técnica média</span></div><div><b>${Math.round(S.max)}</b><span>km/h no punho (máx.)</span></div><div><b>${Object.keys(S.by).length}</b><span>tipos de golpe</span></div></div></section>
+  <section><div class="kp"><div><b>${S.n}</b><span>golpes analisados</span></div><div><b>${S.score}</b><span>nota técnica média</span></div><div><b>${(t=>res.strokes.filter(x=>x.type===t).length)('Forehand')} / ${(t=>res.strokes.filter(x=>x.type===t).length)('Backhand')}</b><span>forehands / backhands</span></div><div><b>${Object.keys(S.by).length}</b><span>tipos de golpe</span></div></div></section>
   <section><h2>Palavra do professor</h2><p class="say">${say}</p></section>
   <section><h2>O que já está bom</h2>${good.length?`<ul class="good">${good.map(([k,p])=>`<li><b>${esc(QL.MET[k].l)}</b> dentro da faixa em ${Math.round(p*100)}% dos golpes.</li>`).join('')}</ul>`:'<p>Ainda sem um ponto regular dentro da faixa: foque na orientação 1 antes das outras.</p>'}
-    <p><b>Melhor golpe:</b> #${best.n} ${best.type}, nota ${best.score}, ${Math.round(best.m.speed)} km/h.${worst?` <b>Golpe a melhorar:</b> #${worst.n} ${worst.type}, nota ${worst.score}.`:''}</p></section>
-  <section><h2>Números por golpe</h2><table><thead><tr><th>Golpe</th><th class="num">Qtd.</th><th class="num">Média</th><th class="num">Máx.</th><th class="num">Nota</th><th class="num">Consistência</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="lab" style="margin-top:8px">Velocidade do punho medida por IA em vídeo 2D: é uma estimativa, use para comparar treinos entre si.</p></section>
-  <section class="pb"><h2>Orientações para o próximo treino</h2>${ori.length?ori.map((o,i)=>{ const d=drillFor(o), e=EXPL[o.m]||['','']; return `<div class="ori"><div>${ART.metric(o.m)}</div><div>
+    <p><b>Melhor golpe:</b> #${best.n} ${best.type}, nota ${best.score}.${worst?` <b>Golpe a melhorar:</b> #${worst.n} ${worst.type}, nota ${worst.score}.`:''}</p></section>
+  ${media?`<section><h2>Imagens do treino</h2><p class="lab">Quadros do vídeo com o esqueleto medido pela IA (braço que bate em verde).</p><div class="shots">${[[best,'c','Melhor golpe'],[best,'f','Melhor golpe'],...(worst&&worst!==best?[[worst,'c','Golpe a melhorar'],[worst,'f','Golpe a melhorar']]:[])].map(([x,at,lab])=>`<figure class="shot" data-st="${x.n-1}" data-at="${at}"><div class="ph"></div><figcaption><b>${lab}</b> · #${x.n} ${x.type}, ${at==='c'?'contato':'terminação'}</figcaption></figure>`).join('')}</div></section>`:''}
+  <section><h2>Números por golpe</h2><table><thead><tr><th>Golpe</th><th class="num">Qtd.</th><th class="num">Nota</th><th class="num">Consistência</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="lab" style="margin-top:8px">Medidas feitas por IA de pose em vídeo comum: servem para guiar o treino e comparar uma semana com a outra. O app não mede a velocidade da bola.</p></section>
+  <section class="pb"><h2>Orientações para o próximo treino</h2>${ori.length?ori.map((o,i)=>{ const d=drillFor(o), e=EXPL[o.m]||['','']; const shot=media&&o.ex!=null?`<figure class="shot" data-st="${o.ex}" data-at="${o.m==='finish'?'f':'c'}"><div class="ph"></div><figcaption>Exemplo: golpe #${st[o.ex].n}</figcaption></figure>`:''; return `<div class="ori${shot?' has-shot':''}"><div>${ART.metric(o.m)}</div><div>
     <h3><span class="num1">${i+1}</span>${esc(QL.MET[o.m].l)} no ${o.t.toLowerCase()}</h3>
     <p class="lab">O que vi: ${DIR[o.dir]||'fora da faixa'} em ${o.n} de ${nType(o.t)} ${o.t.toLowerCase()}${nType(o.t)>1?'s':''}</p>
     <p><b>O que fazer:</b> ${esc(o.txt)}</p>
     <p><b>Por que importa:</b> ${esc(e[0])}</p>
-    ${d?`<p><b>Exercício:</b> ${esc(d[0])} (${esc(d[2])}). ${esc(d[1])} <i>Frase-chave: “${esc(d[3])}”.</i></p>`:''}</div></div>`; }).join(''):'<p>Todos os golpes ficaram dentro das faixas de referência. Mantenha o volume de treino e aumente a intensidade aos poucos.</p>'}</section>
+    ${d?`<p><b>Exercício:</b> ${esc(d[0])} (${esc(d[2])}). ${esc(d[1])} <i>Frase-chave: “${esc(d[3])}”.</i></p>`:''}</div>${shot}</div>`; }).join(''):'<p>Todos os golpes ficaram dentro das faixas de referência. Mantenha o volume de treino e aumente a intensidade aos poucos.</p>'}</section>
   <section><h2>Meta para a próxima gravação</h2><p>${ori[0]?`Levar <b>${esc(QL.MET[ori[0].m].l.toLowerCase())}</b> do ${ori[0].t.toLowerCase()} para dentro da faixa em pelo menos ${Math.min(100,Math.round(100*(1-ori[0].n/nType(ori[0].t))+30))}% dos golpes`:'Manter a nota técnica'} e manter a nota média acima de ${Math.max(50,S.score)}.${P.goal?` Objetivo do aluno: ${esc(P.goal.toLowerCase())}.`:''}</p></section>
   <footer class="foot2"><i class="plogo">${ART.logo()}</i><span>Quadra Lab · análise de golpes com IA · rangellage.github.io/quadra-lab</span></footer>`;
+  fillShots($('rdoc'));
 }
 function openReport(){ if(!res||!res.strokes.length) return; const P=loadProf(); $('rstudent').value=$('s_student').value.trim()||$('rstudent').value||P.name||''; buildReport(); $('rmsg').textContent=''; $('rep').classList.remove('hidden'); $('rep').scrollTop=0; }
-$('brep1').onclick=openReport; $('brep2').onclick=openReport;
+$('brep1').onclick=()=>{ openReport(); $('rvid').classList.toggle('hidden',!canMedia()); }; $('brep2').onclick=$('brep1').onclick;
 $('rclose').onclick=()=>$('rep').classList.add('hidden');
 $('rstudent').oninput=()=>{ buildReport(); if(!res.demo){ $('s_student').value=$('rstudent').value; metaChanged(); } };
 let pdfLib=null;
@@ -863,15 +1026,26 @@ async function makePdf(){
   const host=document.createElement('div');
   try{
     const lib=await loadPdfLib();
-    host.style.cssText='position:absolute;left:0;top:0;width:800px;z-index:-1;background:#fff';
-    const src=$('rdoc'), kids=[...src.children], cut=kids.findIndex(e=>e.classList.contains('pb'));
-    const mk=list=>{ const d=document.createElement('article'); d.className='doc pdfmode'; list.forEach(e=>d.append(e.cloneNode(true))); host.append(d); return d; };
-    const pages=cut>0?[mk(kids.slice(0,cut)),mk(kids.slice(cut))]:[mk(kids)];
-    if(cut>0){ const h=pages[0].querySelector('.dh').cloneNode(true); h.querySelector('p').textContent='Orientações e exercícios'; pages[1].prepend(h); }
+    $('rmsg').textContent='Gerando o PDF… (preparando as imagens)'; await shotsP; $('rmsg').textContent='Gerando o PDF…';
+    /* monta as páginas aqui mesmo, medindo cada bloco na largura útil da folha A4 (733 px):
+       nenhum bloco é cortado ao meio, nada passa da borda e não sobra página em branco */
+    const PW=733, PH=1050;
+    host.style.cssText=`position:absolute;left:0;top:0;width:${PW}px;z-index:-1;background:#fff`;
     document.body.append(host);
+    const src=$('rdoc'), head=src.querySelector('.dh'), units=[];
+    [...src.children].forEach(e=>{
+      if(e===head) return;
+      const ori=[...e.children].filter(c=>c.classList.contains('ori'));
+      if(!ori.length){ const c=e.cloneNode(true); c.classList.remove('pb'); units.push(c); return; }
+      let box=null; [...e.children].forEach(c=>{ if(!box||c.classList.contains('ori')&&box._hasOri){ box=e.cloneNode(false); box.classList.remove('pb'); units.push(box); } box.append(c.cloneNode(true)); if(c.classList.contains('ori')) box._hasOri=true; });
+    });
+    const pages=[];
+    const page=first=>{ const d=document.createElement('article'); d.className='doc pdfmode'; const h=head.cloneNode(true); if(!first){ const p=h.querySelector('p'); if(p) p.textContent='Orientações e exercícios'; } d.append(h); host.append(d); pages.push(d); return d; };
+    let cur=page(true), n=0;
+    for(const u of units){ cur.append(u); n++; if(cur.offsetHeight>PH&&n>1){ u.remove(); cur=page(false); cur.append(u); n=1; } }
     for(const sv of [...host.querySelectorAll('svg')]){ const im=await svgToImg(sv); if(im) sv.replaceWith(im); }
     await document.fonts.ready;
-    const opt={margin:[8,8,10,8],filename:pdfName(),image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:800},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css'],avoid:['.ori']}};
+    const opt={margin:[8,8,10,8],filename:pdfName(),image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:PW},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css'],avoid:['.ori']}};
     let w=lib().set(opt).from(pages[0]).toPdf();
     for(const pg of pages.slice(1)) w=w.get('pdf').then(pdf=>pdf.addPage()).from(pg).toContainer().toCanvas().toPdf();
     const blob=await w.outputPdf('blob');
@@ -925,16 +1099,16 @@ if(!seenOnb){ $('onb').classList.remove('hidden'); onbSync(); }
 /* ---------- exemplo pronto ---------- */
 function showDemo(){
   const fps=30, dur=33, E=[
-    ['Forehand',3.2,{speed:68,rot:95,xfac:28,elbow:142,knee:138,contactH:.62,ext:.86,finish:1.3,lean:8,prep:.42}],
-    ['Backhand',6.1,{speed:58,rot:52,xfac:12,elbow:160,knee:150,contactH:.5,ext:.8,finish:1.0,lean:10,prep:.45},1],
-    ['Forehand',8.9,{speed:74,rot:110,xfac:32,elbow:150,knee:128,contactH:.7,ext:.9,finish:1.5,lean:6,prep:.38}],
-    ['Forehand',11.6,{speed:61,rot:64,xfac:14,elbow:98,knee:162,contactH:.1,ext:.66,finish:.7,lean:26,prep:.7}],
-    ['Backhand',14.4,{speed:63,rot:70,xfac:20,elbow:165,knee:140,contactH:.55,ext:.82,finish:1.1,lean:12,prep:.4},1],
-    ['Saque',18.0,{speed:82,rot:120,elbow:158,knee:152,contactH:2.1,ext:.93,prep:.5}],
-    ['Forehand',21.3,{speed:70,rot:102,xfac:26,elbow:138,knee:134,contactH:.55,ext:.84,finish:1.4,lean:9,prep:.44}],
+    ['Forehand',3.2,{speed:68,rot:95,xfac:28,elbow:142,knee:138,contactH:.62,ext:.86,finish:1.3,lean:8}],
+    ['Backhand',6.1,{speed:58,rot:52,xfac:12,elbow:160,knee:150,contactH:.5,ext:.8,finish:1.0,lean:10},1],
+    ['Forehand',8.9,{speed:74,rot:110,xfac:32,elbow:150,knee:128,contactH:.7,ext:.9,finish:1.5,lean:6}],
+    ['Forehand',11.6,{speed:61,rot:64,xfac:14,elbow:98,knee:162,contactH:.1,ext:.66,finish:.7,lean:26}],
+    ['Backhand',14.4,{speed:63,rot:70,xfac:20,elbow:165,knee:140,contactH:.55,ext:.82,finish:1.1,lean:12},1],
+    ['Saque',18.0,{speed:82,rot:120,elbow:158,knee:152,contactH:2.1,ext:.93}],
+    ['Forehand',21.3,{speed:70,rot:102,xfac:26,elbow:138,knee:134,contactH:.55,ext:.84,finish:1.4,lean:9}],
     ['Voleio',24.0,{speed:40,rot:35,knee:140,elbow:120,contactH:.8,ext:.75,lean:10}],
-    ['Backhand',26.8,{speed:55,rot:48,xfac:9,elbow:150,knee:158,contactH:.4,ext:.78,finish:.7,lean:14,prep:.55},1],
-    ['Saque',30.2,{speed:78,rot:110,elbow:165,knee:132,contactH:2.2,ext:.95,prep:.48}]];
+    ['Backhand',26.8,{speed:55,rot:48,xfac:9,elbow:150,knee:158,contactH:.4,ext:.78,finish:.7,lean:14},1],
+    ['Saque',30.2,{speed:78,rot:110,elbow:165,knee:132,contactH:2.2,ext:.95}]];
   const strokes=E.map(([type,t,m,two],i)=>Object.assign({i:Math.round(t*fps),t,tb:t-(m.prep||.4),type,twoHand:!!two,side:0,m,n:i+1},QL.grade(type,m)));
   const speed=Array.from({length:dur*fps},(_,k)=>{ const t=k/fps; let s=5+2.5*Math.sin(k*.09)+1.5*Math.sin(k*.031+1); for(const x of strokes) s+=x.m.speed*Math.exp(-((t-x.t)**2)/(2*.12**2)); return Math.max(0,s); });
   clips.forEach(c=>URL.revokeObjectURL(c.url)); clips=[]; cur=-1; v.pause(); v.removeAttribute('src'); v.classList.add('hidden'); $('stage').classList.remove('portrait'); renderClips();

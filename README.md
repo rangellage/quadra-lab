@@ -28,3 +28,4 @@ Abrir `http://<ip-do-pc>:8765/app/` no celular (mesma rede Wi-Fi).
 3. Rastreamento da bola e da quadra (modelo YOLO treinado em tênis) para velocidade da bola, dentro/fora e placar — o que diferencia o SwingVision.
 4. Treinador com LLM (Claude) recebendo as métricas e escrevendo o relatório; conta de usuário e histórico na nuvem.
 5. Publicar: Apple Developer (US$ 99/ano) e Google Play (US$ 25 uma vez).
+- **Análise v2 (09/12/2026)** — reconhece forehand/backhand pela terminação do golpe (funciona filmando de costas; corrige a troca esquerda/direita da IA), não mostra mais km/h, relatório com fotos do vídeo (esqueleto) e vídeos curtos: de cada golpe e resumo do treino (gravados no próprio celular, mp4)

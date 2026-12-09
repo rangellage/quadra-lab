@@ -116,35 +116,83 @@
     return { status, tips, score: Math.round(100 * mean(parts)) };
   }
 
+  /* A IA de pose às vezes troca esquerda/direita quando o jogador gira (muito comum filmando de costas).
+     1) descobre se a câmera está atrás ou na frente do jogador (maioria dos quadros);
+     2) desfaz a troca nos quadros que discordam. */
+  const PAIRS = [[1,4],[2,5],[3,6],[7,8],[9,10],[11,12],[13,14],[15,16],[17,18],[19,20],[21,22],[23,24],[25,26],[27,28],[29,30],[31,32]];
+  function fixView(frames) {
+    let back = 0, tot = 0;
+    frames.forEach(f => { if (f) { tot++; if (f.lm[I.rs][0] > f.lm[I.ls][0]) back++; } });
+    const isBack = tot ? back / tot >= 0.5 : true;
+    const out = frames.map(f => {
+      if (!f) return null;
+      const flip = (f.lm[I.rs][0] > f.lm[I.ls][0]) !== isBack && Math.abs(f.lm[I.rs][0] - f.lm[I.ls][0]) > 0.01;
+      if (!flip) return f;
+      const lm = f.lm.slice(), w = f.w.slice();
+      for (const [x, y] of PAIRS) { [lm[x], lm[y]] = [lm[y], lm[x]]; [w[x], w[y]] = [w[y], w[x]]; }
+      return { lm, w };
+    });
+    return { view: isBack ? 'costas' : 'frente', frames: out };
+  }
+  // posição lateral do punho na imagem: + = lado do braço que bate, − = cruzou o corpo; h = altura (0 quadril, 1 ombro)
+  function lateral(frames, D) {
+    return frames.map(f => {
+      if (!f) return null; const L = f.lm;
+      const ax = [L[D.s][0] - L[D.os][0], L[D.s][1] - L[D.os][1]], sw = Math.hypot(ax[0], ax[1]) || 1e-3;
+      const mx = (L[I.ls][0] + L[I.rs][0]) / 2, my = (L[I.ls][1] + L[I.rs][1]) / 2;
+      const hx = (L[I.lh][0] + L[I.rh][0]) / 2, hy = (L[I.lh][1] + L[I.rh][1]) / 2, tor = Math.hypot(mx - hx, my - hy) || 1e-3;
+      const sc = Math.max(sw, 0.45 * tor), r = [L[D.w][0] - mx, L[D.w][1] - my];
+      return { p: Math.max(-4, Math.min(4, (r[0] * ax[0] + r[1] * ax[1]) / sw / sc)), h: (hy - L[D.w][1]) / tor, x: L[D.w][0] / tor, y: L[D.w][1] / tor };
+    });
+  }
+  const med5 = (G, k) => G.map((g, i) => { if (!g) return null; const a = [-2, -1, 0, 1, 2].map(o => G[i + o]).filter(Boolean).map(x => x[k]).sort((x, y) => x - y); return a[a.length >> 1]; });
+
   function analyze(data, opts) {
     opts = opts || {};
     const fps = data.fps, dt = 1 / fps;
-    const W = smooth(fill(data.frames.map(f => f && f.w)));
+    const fv = fixView(data.frames);
+    const W = smooth(fill(fv.frames.map(f => f && f.w)));
     const sR = speeds(W, I.rw, dt), sL = speeds(W, I.lw, dt);
     let hand = opts.hand;
     if (!hand || hand === 'auto') hand = pct(sR, 0.97) >= pct(sL, 0.97) ? 'R' : 'L';
-    const D = hand === 'R' ? { w: I.rw, e: I.re, s: I.rs, h: I.rh, ow: I.lw, oh: I.lh } : { w: I.lw, e: I.le, s: I.ls, h: I.lh, ow: I.rw, oh: I.rh };
+    const D = hand === 'R' ? { w: I.rw, e: I.re, s: I.rs, h: I.rh, ow: I.lw, oh: I.lh, os: I.ls } : { w: I.lw, e: I.le, s: I.ls, h: I.lh, ow: I.rw, oh: I.rh, os: I.rs };
     const s = hand === 'R' ? sR : sL;
-    const thr = Math.max(opts.minSpeed || 3.0, 0.45 * pct(s, 0.98));
-    const pk = peaks(s, thr, Math.round(0.9 * fps));
     const at = (i) => W[Math.max(0, Math.min(W.length - 1, i))];
     const hgt = (f, idx) => { const hip = mid(f[I.lh], f[I.rh])[1], sh = mid(f[I.ls], f[I.rs])[1]; return (hip - f[idx][1]) / ((hip - sh) || 1e-6); };
     const range = (a, b) => { const r = []; for (let i = Math.max(0, a); i <= Math.min(W.length - 1, b); i++) if (W[i]) r.push(i); return r; };
     const F = x => Math.round(x * fps);
 
+    // 1) golpes encontrados pela terminação: punho sobe acima do peito depois de cruzar a frente do corpo
+    const G = lateral(fv.frames, D), P = med5(G, 'p'), H = med5(G, 'h');
+    const vel = G.map((g, i) => { const a = G[i - 1], b = G[i + 1]; return g && a && b ? Math.hypot(b.x - a.x, b.y - a.y) / (2 * dt) : 0; });
+    const cand = [];
+    for (let i = 1; i < H.length - 1; i++) {
+      if (H[i] == null || H[i] < 0.55 || Math.abs(P[i]) < 0.4) continue;
+      const w = H.slice(Math.max(0, i - F(0.25)), i + F(0.25) + 1).filter(x => x != null);
+      if (H[i] >= Math.max(...w)) cand.push({ f: i, sc: H[i] });
+    }
+    // 2) golpes baixos (slice, voleio): pico de velocidade do punho com troca de lado
+    const vthr = Math.max(2.5, 0.5 * pct(vel, 0.98));
+    for (let i = F(0.3); i < vel.length - F(0.3); i++) {
+      if (vel[i] < vthr || vel[i] < vel[i - 1] || vel[i] < vel[i + 1] || P[i - F(0.3)] == null || P[i + F(0.3)] == null) continue;
+      const dp = P[i + F(0.3)] - P[i - F(0.3)];
+      if (Math.abs(dp) >= 1.2) cand.push({ f: Math.min(vel.length - 1, i + F(0.15)), sc: 0.3, low: true, dir: Math.sign(dp) });
+    }
+    cand.sort((a, b) => b.sc - a.sc);
+    const ev = []; for (const c of cand) if (ev.every(e => Math.abs(e.f - c.f) >= F(0.9))) ev.push(c);
+    ev.sort((a, b) => a.f - b.f);
+
     const strokes = [];
-    for (const c of pk) {
-      const f = W[c]; if (!f) continue;
-      // lado: posição do punho em relação ao eixo do quadril durante o backswing
-      const side = mean(range(c - F(0.7), c - F(0.12)).concat([c]).map(i => {
-        const q = W[i], hm = mid(q[I.lh], q[I.rh]);
-        const ax = sub(q[D.h], q[D.oh]); const n = Math.hypot(ax[0], ax[2]) || 1;
-        const r = sub(q[D.w], hm); return (r[0] * ax[0] + r[2] * ax[2]) / n;
-      }));
+    for (const e of ev) {
+      // contato = momento de maior velocidade do punho antes da terminação
+      let c = -1; for (let i = Math.max(1, e.f - F(0.7)); i <= e.f - (e.low ? 0 : F(0.05)); i++) if (W[i] && (c < 0 || vel[i] > vel[c])) c = i;
+      if (c < 0 || !W[c]) continue;
+      const f = W[c];
+      const side = e.low ? e.dir : P[e.f];
       const highest = Math.max(...range(c - F(0.3), c + F(0.1)).map(i => hgt(W[i], D.w)));
       let path = 0; const pr = range(c - F(0.5), c + F(0.3));
       for (let k = 1; k < pr.length; k++) path += len(sub(W[pr[k]][D.w], W[pr[k - 1]][D.w]));
-      let type = highest > 1.7 ? 'Saque' : path < 0.9 ? 'Voleio' : side >= 0 ? 'Forehand' : 'Backhand';
+      let type = highest > 2.0 ? 'Saque' : path < 0.6 ? 'Voleio' : side < 0 ? 'Forehand' : 'Backhand';
       const twoHand = len(sub(f[D.w], f[D.ow])) < 0.2;
       // momentos
       const pre = range(c - F(1.2), c - F(0.08));
@@ -158,7 +206,7 @@
       const upper = len(sub(f[D.s], f[D.e])) + len(sub(f[D.e], f[D.w]));
       const torso = sub(mid(f[I.ls], f[I.rs]), mid(f[I.lh], f[I.rh]));
       const m = {
-        speed: s[c] * 3.6,
+        speed: s[c] * 3.6,   // uso interno (comparar golpes entre si); não é a velocidade da bola
         rot, xfac,
         elbow: ang(f[D.s], f[D.e], f[D.w]),
         knee: isFinite(knee) ? knee : null,
@@ -168,11 +216,14 @@
         lean: deg(Math.acos(Math.min(1, Math.abs(torso[1]) / (len(torso) || 1)))),
         prep: (c - b) / fps
       };
+      // medidas que a câmera não enxerga direito ficam de fora (melhor não dizer nada do que dizer errado)
+      m.prep = null;   // tempo de preparação: não dá para medir com confiança só pela pose
+      if (fv.view === 'costas' && type === 'Forehand') { m.elbow = null; m.ext = null; m.contactH = null; }   // de costas, o corpo esconde o braço no contato do forehand
       const { status, tips, score } = grade(type, m);
-      strokes.push({ i: c, t: c / fps, tb: b / fps, type, twoHand, side, m, status, tips, score });
+      strokes.push({ i: c, t: c / fps, tb: b / fps, tf: e.f / fps, type, twoHand, side, m, status, tips, score });
     }
     strokes.forEach((x, n) => x.n = n + 1);
-    return { hand, fps, speed: s.map(v => v == null ? null : v * 3.6), strokes, summary: summarize(strokes, data.frames.length / fps, data.frames.filter(Boolean).length / data.frames.length) };
+    return { hand, view: fv.view, fps, speed: s.map(v => v == null ? null : v * 3.6), strokes, summary: summarize(strokes, data.frames.length / fps, data.frames.filter(Boolean).length / data.frames.length) };
   }
 
   function summarize(strokes, dur, coverage) {
@@ -181,9 +232,10 @@
     for (const t of types) {
       const a = strokes.filter(x => x.type === t); if (!a.length) continue;
       const sp = a.map(x => x.m.speed), mu = mean(sp);
-      const sd = Math.sqrt(mean(sp.map(v => (v - mu) ** 2)));
-      const ch = a.map(x => x.m.contactH), chm = mean(ch), chsd = Math.sqrt(mean(ch.map(v => (v - chm) ** 2)));
-      const cons = a.length > 1 ? Math.max(0, Math.round(100 * (1 - 0.5 * sd / (mu || 1) - 0.5 * Math.min(1, chsd / 0.5)))) : null;
+      // consistência: golpes parecidos entre si (nota e altura da terminação estáveis)
+      const sc = a.map(x => x.score), scm = mean(sc), scsd = Math.sqrt(mean(sc.map(v => (v - scm) ** 2)));
+      const fi = a.map(x => x.m.finish).filter(v => v != null && isFinite(v)), fim = mean(fi), fisd = Math.sqrt(mean(fi.map(v => (v - fim) ** 2)));
+      const cons = a.length > 1 ? Math.max(0, Math.round(100 * (1 - 0.5 * Math.min(1, scsd / 25) - 0.5 * Math.min(1, fisd / 0.6)))) : null;
       const focus = {};
       a.forEach(x => x.tips.forEach(tp => { focus[tp.k] = (focus[tp.k] || 0) + tp.w; }));
       const fk = Object.keys(focus).sort((p, q) => focus[q] - focus[p])[0];
