@@ -229,7 +229,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <div class="grid">
     <div>
       <div class="panel aula">
-        <div class="row"><label class="f">Aluno<input class="sin" id="s_student" list="students" placeholder="Nome do aluno" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label><label class="f" style="flex:0 1 150px">Data da aula<input class="sin" id="s_date" type="date"></label></div>
+        <div class="row"><label class="f">Aluno<input class="sin" id="s_student" list="students" placeholder="Nome do aluno" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label><label class="f" style="flex:0 1 120px">Mão<select class="sin" id="s_hand"><option value="R">Destro</option><option value="L">Canhoto</option><option value="auto">Não sei</option></select></label><label class="f" style="flex:0 1 150px">Data da aula<input class="sin" id="s_date" type="date"></label></div>
         <datalist id="students"></datalist>
       </div>
       <div class="stage isempty" id="stage">
@@ -518,7 +518,7 @@ function shapeStage(){
 function combine(){
   const fps = clips[0].fps, gap = Math.round(GAP*fps); let frames = [];
   clips.forEach((c,i)=>{ if (i) frames = frames.concat(new Array(gap).fill(null)); c.off = frames.length/fps; frames = frames.concat(c.frames); });
-  const r = QL.analyze({ fps, frames }, { hand: $('hand').value });
+  const r = QL.analyze({ fps, frames }, { hand: $('s_hand').value }); try{ const nm=keyName($('s_student').value); if(nm&&$('s_hand').value!=='auto'){ const m=HANDS(); m[nm]=$('s_hand').value; localStorage.setItem('ql_hands',JSON.stringify(m)); } }catch(e){}
   r.strokes.forEach(s=>{ let ci=0; clips.forEach((c,i)=>{ if (s.t >= c.off - 0.01) ci=i; }); s.clip=ci; s.tl=s.t-clips[ci].off; });
   const dur = clips.reduce((a,c)=>a+c.frames.length/fps,0), seen = clips.reduce((a,c)=>a+c.seen,0), tot = clips.reduce((a,c)=>a+c.frames.length,0);
   r.summary = QL.summarize(r.strokes, dur, tot ? seen/tot : 0);
@@ -919,10 +919,15 @@ $('bcopy').onclick=async()=>{
 /* ---------- perfil ---------- */
 const PKEY='quadralab.profile.v1';
 function loadProf(){ try{ return JSON.parse(localStorage.getItem(PKEY)||'{}'); }catch(e){ return {}; } }
-function fillProf(){ const P=loadProf(); $('p_name').value=P.name||''; for(const k of ['hand','bh','exp','freq','goal']) if(P[k]!=null) $('p_'+k).value=P[k]; if(P.hand) $('hand').value=P.hand; }
+$('s_hand').onchange=()=>{ $('hand').value=$('s_hand').value; }; $('hand').onchange=()=>{ $('s_hand').value=$('hand').value; }; $('hand').value=$('s_hand').value;
+// lembra a mão de cada aluno
+const HANDS=()=>{ try{ return JSON.parse(localStorage.getItem('ql_hands')||'{}'); }catch(e){ return {}; } };
+const keyName=n=>(n||'').trim().toLowerCase();
+$('s_student').addEventListener('change',()=>{ const h=HANDS()[keyName($('s_student').value)]; if(h){ $('s_hand').value=h; $('hand').value=h; } });
+function fillProf(){ const P=loadProf(); $('p_name').value=P.name||''; for(const k of ['hand','bh','exp','freq','goal']) if(P[k]!=null) $('p_'+k).value=P[k]; if(P.hand){ $('hand').value=P.hand; $('s_hand').value=P.hand; } }
 $('pform').onsubmit=e=>{ e.preventDefault(); const P={name:$('p_name').value.trim().slice(0,60),hand:$('p_hand').value,bh:$('p_bh').value,exp:$('p_exp').value,freq:$('p_freq').value,goal:$('p_goal').value};
   try{ localStorage.setItem(PKEY,JSON.stringify(P)); $('psaved').textContent='Perfil salvo.'; }catch(err){ $('psaved').textContent='Não foi possível salvar neste navegador.'; }
-  $('hand').value=P.hand; refreshAll(); };
+  $('hand').value=P.hand; $('s_hand').value=P.hand; refreshAll(); };
 function renderProf(){
   const P=loadProf(), h=loadHist();
   $('pname').textContent = P.name ? P.name : 'Seu perfil';

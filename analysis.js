@@ -174,6 +174,7 @@
     // 1) golpes encontrados pela terminação: punho sobe acima do peito depois de cruzar a frente do corpo
     const G = lateral(fv.frames, D), P = med5(G, 'p'), H = med5(G, 'h');
     const vel = G.map((g, i) => { const a = G[i - 1], b = G[i + 1]; return g && a && b ? Math.hypot(b.x - a.x, b.y - a.y) / (2 * dt) : 0; });
+    const velM = vel.map((v, i) => { const w = vel.slice(Math.max(0, i - 2), i + 3).sort((x, y) => x - y); return w[w.length >> 1]; });
     const cand = [];
     for (let i = 1; i < H.length - 1; i++) {
       if (H[i] == null || H[i] < 0.55 || Math.abs(P[i]) < 0.4) continue;
@@ -205,12 +206,11 @@
       // contato = momento de maior velocidade do punho antes da terminação
       let c = -1; for (let i = Math.max(1, e.from != null ? Math.max(e.from + F(0.15), e.f - F(1.0)) : e.f - F(0.7)); i <= e.f - (e.low ? 0 : F(0.05)); i++) if (W[i] && (c < 0 || vel[i] > vel[c])) c = i;
       if (c < 0 || !W[c]) continue;
-      // contato: entre o ponto mais baixo do punho e o pico de velocidade (o punho ainda acelera depois da batida)
-      let lo = -1; for (let i = Math.max(0, (e.from != null ? e.from : e.f - F(0.9))); i <= c; i++) if (H[i] != null && (lo < 0 || H[i] < H[lo])) lo = i;
-      if (lo >= 0 && !e.low) c = Math.round((lo + c) / 2);
+      // contato = pico de velocidade do punho (conferido quadro a quadro de costas e de lado: erro de até ~0,1 s)
       if (!W[c]) continue;
-      // terminação: quando o punho chega a 90% da altura final (antes ficava no ponto mais alto, um pouco depois)
-      let fin = e.f; if (lo >= 0 && H[e.f] != null) { const th = H[lo] + 0.9 * (H[e.f] - H[lo]); for (let i = c; i <= e.f; i++) if (H[i] != null && H[i] >= th) { fin = i; break; } }
+      // terminação: quando o punho praticamente para depois do contato, entre 0,35 e 0,55 s depois dele
+      let fin = Math.min(vel.length - 1, c + F(0.55));
+      for (let i = c + F(0.35); i <= c + F(0.55) && i < vel.length; i++) if (velM[i] != null && velM[i] < 0.2 * vel[c]) { fin = i; break; }
       const f = W[c];
       const side = e.low ? e.dir : P[e.f];
       const highest = Math.max(...range(c - F(0.3), c + F(0.1)).map(i => hgt(W[i], D.w)));
@@ -247,8 +247,11 @@
       m.prep = null;   // tempo de preparação: não dá para medir com confiança só pela pose
       if (fv.view === 'costas' && type === 'Forehand') { m.elbow = null; m.ext = null; m.contactH = null; }   // de costas, o corpo esconde o braço no contato do forehand
       const { status, tips, score } = grade(type, m);
-      strokes.push({ i: c, t: c / fps, tb: b / fps, tf: fin / fps, type, twoHand, side, m, status, tips, score });
+      strokes.push({ pk: vel[c], i: c, t: c / fps, tb: b / fps, tf: fin / fps, type, twoHand, side, m, status, tips, score });
     }
+    // movimentos lentos (aquecimento, gestos, caminhar com a raquete) não são golpes: fica de fora o que tiver menos de 35% da velocidade dos golpes fortes
+    { const pks = strokes.map(x => x.pk).sort((a, b) => a - b), ref = pks.length ? pks[Math.floor(0.8 * (pks.length - 1))] : 0;
+      for (let k = strokes.length - 1; k >= 0; k--) if (strokes.length > 3 && strokes[k].pk < 0.35 * ref) strokes.splice(k, 1); }
     // "chicote": pico de velocidade do punho ÷ pico do cotovelo perto do contato (só informativo, fora da nota)
     const ispd = j => fv.frames.map((f, i) => { const a = fv.frames[i - 2], b = fv.frames[i + 2]; return a && b ? Math.hypot(b.lm[j][0] - a.lm[j][0], b.lm[j][1] - a.lm[j][1]) : null; });
     const md = a => a.map((v, i) => { const w = a.slice(Math.max(0, i - 2), i + 3).filter(x => x != null).sort((x, y) => x - y); return w.length ? w[w.length >> 1] : null; });
