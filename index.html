@@ -680,7 +680,7 @@ function select(i){
   const ref=QL.REF[x.type];
   const rows=Object.keys(QL.MET).filter(k=>x.m[k]!=null).map(k=>{ const s=x.status[k]; return `<div class="mrow"><button class="mbtn" data-m="${k}"><span class="q">?</span>${QL.MET[k].l}</button><span class="num mv">${fmt(k,x.m[k])}</span><span class="pill ${s==='ok'?'ok':s?'bad':''}">${s==='ok'?'Dentro':s==='lo'?'Abaixo':s==='hi'?'Acima':'—'}</span><span class="mref">referência: ${refTxt(k,ref[k])}</span></div>`; }).join('');
   $('detail').innerHTML = `<div class="row" style="justify-content:space-between"><h3>#${x.n} ${x.type}${x.twoHand?' (2 mãos)':''} · ${clips.length>1&&!res.demo?`vídeo ${x.clip+1}, `:''}${(x.tl??x.t).toFixed(2)} s</h3><div class="row"><button class="btn pri" id="bslow" style="color:#0f1a2a">Ver em câmera lenta</button><button class="btn vbtn" id="bclip">🎬 Vídeo deste golpe</button></div></div>
-    <p class="small" style="color:var(--mute);margin:4px 0 10px">Nota técnica ${x.score}/100</p>
+    <p class="small" style="color:var(--mute);margin:4px 0 10px">Nota técnica ${x.score}/100${x.whip?` · <b style="color:var(--ink)">chicote do braço ${String(x.whip).replace('.',',')}×</b> (o punho chegou a ${String(x.whip).replace('.',',')} vezes a velocidade do cotovelo; quanto maior, mais o antebraço e o punho soltam a raquete; não entra na nota)`:''}</p>
     <p class="small" style="color:var(--mute);margin:0 0 4px">Toque no <b>?</b> para entender cada medida.</p><div class="mlist">${rows}</div>
     ${x.tips.length?`<h3 style="font-size:18px;margin-top:14px">Dicas para este golpe</h3><ul class="tips" style="font-size:15px">${x.tips.slice(0,3).map(t=>`<li>${esc(t.t)}</li>`).join('')}</ul>`:'<p>Golpe dentro de todas as faixas de referência.</p>'}`;
   $('bslow').onclick=()=>playStroke(i); $('bclip').onclick=()=>makeVideo('golpe',i); if(res.demo){ $('bslow').classList.add('hidden'); $('bclip').classList.add('hidden'); }
@@ -730,6 +730,38 @@ function paintPose(c,C,t,x,y,w,h,unit){
   c.fillStyle='#fff'; for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){ const [px,py]=P(f.lm[i]); c.beginPath(); c.arc(px,py,(i===0?6:3.5)*unit,0,7); c.fill(); }
   paintBase(c,f,P,unit);
 }
+// quadros com lados corrigidos (de costas/de frente) e velocidade do cotovelo e do punho na imagem
+function fixedFrames(C){ if(!C._fx){ try{ C._fx=QL.fixView(C.frames).frames; }catch(e){ C._fx=C.frames; } } return C._fx; }
+function armSpeeds(C){ if(C._sp) return C._sp; const fr=fixedFrames(C), E=res.hand==='R'?14:13, Wi=res.hand==='R'?16:15;
+  const sp=j=>fr.map((f,i)=>{ const a=fr[i-2], b=fr[i+2]; if(!a||!b) return null; const fs=f||a, tor=Math.abs(((fs.lm[23][1]+fs.lm[24][1])-(fs.lm[11][1]+fs.lm[12][1]))/2)||0.2; return Math.hypot(b.lm[j][0]-a.lm[j][0],b.lm[j][1]-a.lm[j][1])/tor; });
+  const md=a=>a.map((v,i)=>{ const w=a.slice(Math.max(0,i-2),i+3).filter(x=>x!=null).sort((x,y)=>x-y); return w.length?w[w.length>>1]:null; });
+  return C._sp={e:md(sp(E)),w:md(sp(Wi)),E,Wi};
+}
+const ELB='#3ddc84', WRI='#ffd23f';
+// rastro do cotovelo (verde) e do punho (amarelo) desde o começo do trecho
+function paintTrail(c,C,t,tStart,x,y,w,h,unit){
+  const fr=fixedFrames(C), {E,Wi}=armSpeeds(C), k0=Math.max(1,Math.round(tStart*C.fps)), k=Math.min(fr.length-1,Math.round(t*C.fps)); if(k<=k0) return;
+  const P=p=>[x+p[0]*w,y+p[1]*h]; c.save(); c.lineCap='round'; c.lineJoin='round';
+  for(const [j,col,lw] of [[E,ELB,5],[Wi,WRI,6]]){ c.strokeStyle=col; c.lineWidth=lw*unit; c.shadowColor='rgba(0,0,0,.6)'; c.shadowBlur=4*unit;
+    for(let i=k0+1;i<=k;i++){ const a=fr[i-1], f=fr[i]; if(!a||!f) continue; c.globalAlpha=0.25+0.75*(i-k0)/(k-k0); c.beginPath(); c.moveTo(...P(a.lm[j])); c.lineTo(...P(f.lm[j])); c.stroke(); } c.globalAlpha=1;
+    const f=fr[k]; if(f){ const q=P(f.lm[j]); c.fillStyle=col; c.beginPath(); c.arc(q[0],q[1],8*unit,0,7); c.fill(); } }
+  c.restore();
+}
+// gráfico da velocidade do cotovelo e do punho, andando junto com o vídeo
+function paintSpeedChart(c,C,st,t,t0,t1,X,Y,Wd,Hd,u){
+  const {e,w}=armSpeeds(C), k0=Math.round(t0*C.fps), k1=Math.round(t1*C.fps);
+  let mx=0.01; for(let i=k0;i<=k1;i++){ if(e[i]>mx) mx=e[i]; if(w[i]>mx) mx=w[i]; }
+  c.save(); c.fillStyle='rgba(6,16,42,.86)'; rrect(c,X,Y,Wd,Hd,16*u); c.fill();
+  const px=X+18*u, pw=Wd-36*u, py=Y+48*u, ph=Hd-66*u, sx=tt=>px+(tt-t0)/(t1-t0)*pw, sy=v=>py+ph-(v/mx)*ph;
+  c.font=vFont(24*u,700); c.fillStyle='#fff'; c.fillText('VELOCIDADE DO BRAÇO',px,Y+32*u);
+  c.font=vFont(22*u,700); let lx=X+Wd-18*u; for(const [lab,col] of [['punho',WRI],['cotovelo',ELB]]){ const tw=c.measureText(lab).width; lx-=tw; c.fillStyle=col; c.fillText(lab,lx,Y+32*u); lx-=14*u; c.beginPath(); c.arc(lx,Y+25*u,6*u,0,7); c.fill(); lx-=18*u; }
+  for(const [tt,lab] of [[localT(st),'contato'],[localF(st),'terminação']]){ if(tt<t0||tt>t1) continue; const xx=sx(tt); c.strokeStyle='rgba(255,255,255,.45)'; c.setLineDash([5*u,5*u]); c.lineWidth=2*u; c.beginPath(); c.moveTo(xx,py); c.lineTo(xx,py+ph); c.stroke(); c.setLineDash([]); c.fillStyle='rgba(255,255,255,.7)'; c.font=vFont(18*u,600); c.fillText(lab,xx+5*u,py+14*u); }
+  const kt=Math.min(k1,Math.round(t*C.fps));
+  for(const [a,col,lw] of [[e,ELB,4],[w,WRI,5]]){ c.strokeStyle=col; c.lineWidth=lw*u; c.lineJoin='round'; c.beginPath(); let on=false; for(let i=k0;i<=kt;i++){ if(a[i]==null){ on=false; continue; } const q=[sx(i/C.fps),sy(a[i])]; if(on) c.lineTo(...q); else { c.moveTo(...q); on=true; } } c.stroke(); }
+  const xc=sx(Math.min(t1,Math.max(t0,t))); c.strokeStyle='#fff'; c.lineWidth=2*u; c.beginPath(); c.moveTo(xc,py-4*u); c.lineTo(xc,py+ph); c.stroke();
+  if(st.whip&&t>=localT(st)){ const txt=`punho ${String(st.whip).replace('.',',')}× mais rápido que o cotovelo`; c.font=vFont(22*u,700); c.fillStyle=WRI; c.fillText(txt,px,Y+Hd-6*u); }
+  c.restore();
+}
 // vídeo escondido para tirar quadros sem mexer no player principal
 const shotV=document.createElement('video'); shotV.muted=true; shotV.playsInline=true; shotV.setAttribute('playsinline',''); shotV.preload='auto'; shotV.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
 document.body.append(shotV);
@@ -774,14 +806,16 @@ function strokeSeg(st,caption,head){
     const VW=vv.videoWidth, VH=vv.videoHeight, s=Math.min(W/VW,H/VH), bw=VW*s, bh=VH*s, bx=(W-bw)/2, by=(H-bh)/2, u=Math.min(W,H)/720;
     vv.playbackRate=rate; let fi=0, frozen=null; const st0=performance.now(); const logo=await logoImg();
     const paint=()=>{
-      c.fillStyle='#000'; c.fillRect(0,0,W,H); c.drawImage(vv,bx,by,bw,bh); paintPose(c,C,vv.currentTime,bx,by,bw,bh,bw/720);
+      c.fillStyle='#000'; c.fillRect(0,0,W,H); c.drawImage(vv,bx,by,bw,bh); paintTrail(c,C,vv.currentTime,Math.max(t0,tl-0.6),bx,by,bw,bh,bw/720); paintPose(c,C,vv.currentTime,bx,by,bw,bh,bw/720);
       const g=c.createLinearGradient(0,0,0,170*u); g.addColorStop(0,'rgba(6,16,42,.9)'); g.addColorStop(1,'rgba(6,16,42,0)'); c.fillStyle=g; c.fillRect(0,0,W,170*u);
       c.fillStyle=HEX[st.type]; c.font=vFont(58*u,800,true); c.fillText(head||`#${st.n} ${st.type}`,30*u,72*u);
       c.fillStyle='#fff'; c.font=vFont(27*u,600); c.fillText(`golpe #${st.n} · nota ${st.score}/100 · câmera lenta`,30*u,108*u);
       if(logo){ c.globalAlpha=.9; c.drawImage(logo,W-30*u-120*u,22*u,120*u,85*u); c.globalAlpha=1; }
       if(frozen){ c.font=vFont(66*u,800,true); const lw=c.measureText(frozen.label).width+44*u; c.fillStyle='rgba(6,16,42,.85)'; rrect(c,(W-lw)/2,H*0.5-56*u,lw,82*u,14*u); c.fill(); c.fillStyle=LIME; c.fillText(frozen.label,(W-lw)/2+22*u,H*0.5+8*u); }
-      if(caption){ c.font=vFont(31*u,600); const lines=wrapText(c,caption,W-110*u).slice(0,4), lh=38*u, bh2=lines.length*lh+34*u, y0=H-bh2-40*u;
+      let capTop=H-30*u;
+      if(caption){ c.font=vFont(31*u,600); const lines=wrapText(c,caption,W-110*u).slice(0,4), lh=38*u, bh2=lines.length*lh+34*u, y0=H-bh2-40*u; capTop=y0;
         c.fillStyle='rgba(6,16,42,.86)'; rrect(c,30*u,y0,W-60*u,bh2,16*u); c.fill(); c.fillStyle=LIME; c.fillRect(30*u,y0,8*u,bh2); c.fillStyle='#fff'; lines.forEach((l,i)=>c.fillText(l,56*u,y0+42*u+i*lh)); }
+      const chH=230*u; paintSpeedChart(c,C,st,vv.currentTime,t0,t1,30*u,136*u,W-60*u,chH,u);
     };
     const step=()=>{ const now=performance.now();
       if(vCancel){ vv.pause(); ok(); return; }

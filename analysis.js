@@ -249,6 +249,12 @@
       const { status, tips, score } = grade(type, m);
       strokes.push({ i: c, t: c / fps, tb: b / fps, tf: fin / fps, type, twoHand, side, m, status, tips, score });
     }
+    // "chicote": pico de velocidade do punho ÷ pico do cotovelo perto do contato (só informativo, fora da nota)
+    const ispd = j => fv.frames.map((f, i) => { const a = fv.frames[i - 2], b = fv.frames[i + 2]; return a && b ? Math.hypot(b.lm[j][0] - a.lm[j][0], b.lm[j][1] - a.lm[j][1]) : null; });
+    const md = a => a.map((v, i) => { const w = a.slice(Math.max(0, i - 2), i + 3).filter(x => x != null).sort((x, y) => x - y); return w.length ? w[w.length >> 1] : null; });
+    const ve = md(ispd(D.e)), vw = md(ispd(D.w));
+    const pk = (a, lo, hi) => { let k = -1; for (let i = Math.max(0, lo); i <= Math.min(a.length - 1, hi); i++) if (a[i] != null && (k < 0 || a[i] > a[k])) k = i; return k; };
+    for (const x of strokes) { const e = pk(ve, x.i - F(0.6), x.i + F(0.15)), w = pk(vw, x.i - F(0.6), x.i + F(0.15)); x.whip = e >= 0 && w >= 0 && ve[e] > 0 ? Math.round(10 * vw[w] / ve[e]) / 10 : null; }
     strokes.forEach((x, n) => x.n = n + 1);
     return { hand, view: fv.view, baseK, fps, speed: s.map(v => v == null ? null : v * 3.6), strokes, summary: summarize(strokes, data.frames.length / fps, data.frames.filter(Boolean).length / data.frames.length) };
   }
@@ -279,5 +285,5 @@
     };
   }
 
-  g.QL = { analyze, grade, summarize, MET, REF, heightLabel, I };
+  g.QL = { analyze, grade, summarize, MET, REF, heightLabel, I, fixView };
 })(typeof window !== 'undefined' ? window : globalThis);
