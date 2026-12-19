@@ -216,7 +216,12 @@
       const highest = Math.max(...range(c - F(0.3), c + F(0.1)).map(i => hgt(W[i], D.w)));
       let path = 0; const pr = range(c - F(0.5), c + F(0.3));
       for (let k = 1; k < pr.length; k++) path += len(sub(W[pr[k]][D.w], W[pr[k - 1]][D.w]));
-      let type = highest > 2.0 ? 'Saque' : path < 0.6 ? 'Voleio' : side < 0 ? 'Forehand' : 'Backhand';
+      // tipo: na preparação do backhand (uma ou duas mãos) a mão livre segura a raquete, punhos juntos;
+      // no forehand a mão livre aponta a bola, punhos longe. Quando não é claro, vale o lado da terminação.
+      const seps = []; for (let i = c - F(0.6); i <= c - F(0.2); i++) { const g = fv.frames[i]; if (!g) continue; const L = g.lm, tor = Math.hypot((L[I.ls][0] + L[I.rs][0] - L[I.lh][0] - L[I.rh][0]) / 2, (L[I.ls][1] + L[I.rs][1] - L[I.lh][1] - L[I.rh][1]) / 2) || 1e-3; seps.push(Math.hypot(L[D.w][0] - L[D.ow][0], L[D.w][1] - L[D.ow][1]) / tor); }
+      seps.sort((a, b) => a - b); const sep = seps.length ? seps[seps.length >> 1] : null;
+      const lr = sep != null && sep >= 2.2 ? 'Forehand' : sep != null && sep <= 0.85 ? 'Backhand' : side < 0 ? 'Forehand' : 'Backhand';
+      let type = highest > 2.0 ? 'Saque' : path < 0.6 ? 'Voleio' : lr;
       const twoHand = len(sub(f[D.w], f[D.ow])) < 0.2;
       // momentos
       const pre = range(c - F(1.2), c - F(0.08));
@@ -247,8 +252,14 @@
       m.prep = null;   // tempo de preparação: não dá para medir com confiança só pela pose
       if (fv.view === 'costas' && type === 'Forehand') { m.elbow = null; m.ext = null; m.contactH = null; }   // de costas, o corpo esconde o braço no contato do forehand
       const { status, tips, score } = grade(type, m);
-      strokes.push({ pk: vel[c], i: c, t: c / fps, tb: b / fps, tf: fin / fps, type, twoHand, side, m, status, tips, score });
+      strokes.push({ pk: vel[c], ef: e.f / fps, low: !!e.low, mg: !!e.merged, i: c, t: c / fps, tb: b / fps, tf: fin / fps, type, twoHand, side, m, status, tips, score });
     }
+    // golpe de verdade tem o punho rápido em relação ao próprio corpo; preparação, baixar a raquete e caminhar não
+    { const rel = fv.frames.map(g => { if (!g) return null; const L = g.lm, tor = Math.hypot((L[I.ls][0] + L[I.rs][0] - L[I.lh][0] - L[I.rh][0]) / 2, (L[I.ls][1] + L[I.rs][1] - L[I.lh][1] - L[I.rh][1]) / 2) || 1e-3; return [(L[D.w][0] - (L[I.ls][0] + L[I.rs][0]) / 2) / tor, (L[D.w][1] - (L[I.ls][1] + L[I.rs][1]) / 2) / tor]; });
+      const rv = rel.map((r, i) => { const a = rel[i - 1], b = rel[i + 1]; return r && a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0; });
+      strokes.forEach(x => { let m = 0; for (let i = x.i - 6; i <= x.i + 2; i++) m = Math.max(m, rv[i] || 0); x.rk = m; });
+      const rs = strokes.map(x => x.rk).sort((a, b) => a - b), ref = rs.length ? rs[Math.floor(0.8 * (rs.length - 1))] : 0;
+      for (let k = strokes.length - 1; k >= 0; k--) if (strokes.length > 3 && strokes[k].rk < 0.45 * ref) strokes.splice(k, 1); }
     // movimentos lentos (aquecimento, gestos, caminhar com a raquete) não são golpes: fica de fora o que tiver menos de 35% da velocidade dos golpes fortes
     { const pks = strokes.map(x => x.pk).sort((a, b) => a - b), ref = pks.length ? pks[Math.floor(0.8 * (pks.length - 1))] : 0;
       for (let k = strokes.length - 1; k >= 0; k--) if (strokes.length > 3 && strokes[k].pk < 0.35 * ref) strokes.splice(k, 1); }
